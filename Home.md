@@ -1,6 +1,6 @@
-Design Methodology:
-1) X.Y.Z version numbers  
-    a) Y increments can break API  
-    b) Z increments fix bugs or add new features without breaking API  
-    c) X increments radically change the API and feature - sets  
+Design Methodology:  
+A) X.Y.Z version numbers  
+    1. Y increments can break API  
+    2. Z increments fix bugs or add new features without breaking API  
+    3. X increments radically change the API and feature - sets  
 
