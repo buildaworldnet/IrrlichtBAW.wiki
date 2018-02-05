@@ -102,14 +102,15 @@ Tried doing the test 2 setup from the 'discard' test, some of the cases change f
 According to [this guy](https://stackoverflow.com/questions/18740841/early-stencil-culling) 'discard' will also mess with the early stencil test :cry: 
 
 To make the test equal I disabled ZWrite on the meshes being drawn, so they dont cull themselves giving unfair advantage to the ZBuffer method
-1) Base perf without any masking
-2) Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
-3) Setting the viewport to half the screen and clearing it to 1.0 and using the depth test
-4) Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
+1) 57FPS Base perf without any masking
+2) 90FPS Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
+4) 89FPS Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
 5) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
 6) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
 7) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
 
+**Conclusion**
+Seems that Early-Z & Hi-Z disables only for the current shader, and can be restored without rebinding the FBO or clearing the ZBuffer, which is nice, considered that when I started programming GPUs (Nvidia 9600) a single discard or depth write would disable Early-Z for the remainder of the frame.
 # Other Notes
 
 ## Always clear Depth and Stencil Buffer together
