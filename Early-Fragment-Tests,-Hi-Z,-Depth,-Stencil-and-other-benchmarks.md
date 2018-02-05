@@ -112,3 +112,7 @@ To make the test equal I disabled ZWrite on the meshes being drawn, so they dont
 
 ## Always clear Depth and Stencil Buffer together
 > All ATI hardware stores depth and stencil information in the same buffer so for best performance it is  essential that both depth and stencil be cleared together. Otherwise a slower read/modify/write operation  will occur, like for instance only clearing the depth part of the buffer and leaving the stencil buffer untouched. 
+
+## Early-Z could still be enabled with 'discard' as long as depth-write mask is disabled
+According to the AMD/ATI document I was quoting from throughout this wiki page, that will definitely happen on Radeon hardware.
+As for Nvidia, I have not tested.
