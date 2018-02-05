@@ -116,3 +116,6 @@ To make the test equal I disabled ZWrite on the meshes being drawn, so they dont
 ## Early-Z could still be enabled with 'discard' as long as depth-write mask is disabled
 According to the AMD/ATI document I was quoting from throughout this wiki page, that will definitely happen on Radeon hardware.
 As for Nvidia, I have not tested.
+
+# BIG QUESTION: Nvidia, AMD... Why can't I have Early-Z, discard and depth-write?
+It seems that I can test and output a different value using ARB_conservative_depth, so the logical capability is definitely there!
