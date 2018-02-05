@@ -69,7 +69,9 @@ From AMD documentation
 
 So basically the assumption is that you start off with a HiZ buffer, which will 'fill up' leaving you less and less space in the Z-direction for unoccluded pixels hence some updates can be skipped or omitted as its a conservative estimate.
 
-So maybe the reason why it still kinda works with 'discard' shaders is that the HiZ is hardwired into the rasterizer, and the more fine grained single-pixel-resolution early-Z is not.
+So maybe the reason why it still kinda works with 'discard' shaders is that the HiZ is hardwired into the rasterizer, and the more fine grained single-pixel-resolution early-Z is not. Especially given that:
+
+> The Radeon HD 2000 series chips can use HiZ for both depth and stencil. However, for older hardware, HiZ only operates on depth values. For hardware prior to the Radeon HD 2000 series, all fragment rejection based on stencil values is on a per pixel granularity, and is performed in the Early Z stage which is later in the pipe.
 
 And in conclusion reverting the depth comparison function is performance suicide.
 
