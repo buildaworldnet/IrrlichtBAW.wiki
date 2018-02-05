@@ -1,15 +1,19 @@
+# Modifying gl_FragDepth
+
 Here are example benchmarks on Nvidia 1060 with a texture sampler heavy shader:
 1) 17FPS No tests, no depth attachment
 2) 60FPS Depth test enabled
 3) 12FPS Depth test enabled and writing `gl_FragDepth = gl_FragCoord.z;` in the shader
 4) 60FPS `gl_FragDepth = gl_FragCoord.z;`  with `#extension GL_ARB_conservative_depth: enable` and `layout (depth_unchanged) out float gl_FragDepth;`
 5) 60FPS `gl_FragDepth = gl_FragCoord.z;` with `layout(early_fragment_tests) in;`
-6) 14FPS `gl_FragDepth = gl_FragCoord.z;`  with `#extension GL_ARB_conservative_depth: enable` and `layout (depth_less) out float gl_FragDepth;` 
+6) 14FPS `gl_FragDepth = gl_FragCoord.z;` with `#extension GL_ARB_conservative_depth: enable` and `layout (depth_less) out float gl_FragDepth;` 
 7) 14FPS `gl_FragDepth = gl_FragCoord.z-0.00001;`  with `#extension GL_ARB_conservative_depth: enable` and `layout (depth_less) out float gl_FragDepth;`
 8) 60FPS `gl_FragDepth = gl_FragCoord.z-0.00001;`  with `#extension GL_ARB_conservative_depth: enable` and `layout (depth_unchanged) out float gl_FragDepth;`
 
-It's surprising that 6,7 do not work, as they are consistent with the direction the the depth buffer (its a reverse depth buffer).
-Obivously (8) produces incorrect results, but that violates the GL spec as from the > ARB_conservative_depth  :
+It's surprising that 6,7 do not work, as they are consistent with the direction the the depth buffer (its a reverse depth buffer, so depth func is GEQUAL, even tester with just GREATER and got same results).
+Obivously (8) produces incorrect results visually.
+
+Still have to inspect the Z-Buffer results to see if NVidia violates the GL spec as from the _ARB_conservative_depth_  spec:
 
 > The layout qualifier for gl_FragDepth specifies constraints on the final
         value of gl_FragDepth written by any shader invocation.  GL implementations
@@ -22,4 +26,40 @@ Obivously (8) produces incorrect results, but that violates the GL spec as from 
         enabled, **the value written to the depth buffer is always the value of**
         **gl_FragDepth, whether or not it is consistent with the layout qualifier**.
 
-Naughty naughty NVIDIA...
+> When the layout qualifier is <depth_unchanged>, the shader compiler will honor
+        any modification to gl_FragDepth, but the rest of the GL assume that
+        gl_FragDepth is not assigned a new value.
+
+Most probably Nvidia writes correct values to the Z-Buffer
+
+
+## Conclusion
+
+If you want to do something like a displacement mapping shader which moves pixels deeper into the framebuffer, then lie in your layout qualifier and say that the depth is unchanged.
+
+early_fragment_tests are not an option as the depth gets written to the Z-Buffer before the fragment shader executes (basically as soon as the test is done).
+
+
+# Using 'discard'
+
+Test 1 - set up is the same as previous:
+1) 60 FPS base speed
+2) 24 FPS for using discard on half of the screen
+3) 13 FPS for discarding one pixel
+4) 85 FPS for early_fragment_tests **(the problem is that the colour gets discarded, but depth gets written)**
+
+Test 2 - clear depth buffer to 0.001 (10 units away from the camera):
+1) 210 FPS base speed
+2) 245 FPS for using discard on half of the screen
+3) 210 FPS to discard one pixel
+4) 210 FPS for early_fragment_tests
+5) 210 FPS for conservative depth
+
+## Conclusion
+
+If you don't need to write to depth, then use early_fragment_tests.
+
+Good news is, that 'discard' seems to not disable the early-Z test, i.e. the group of objects being drawn with the shader is getting early fragment tests against some previous version of the Z-Buffer which is not being updated by the group.
+
+**Educated Guess**
+It seems that the Hi-Z & Early-Z is constructed as some sort of a block-cache (quadtree or something) which stores MaxZ or MinZ depending on comparison function (or both) so the cache block can only be overwritten confidently by an entire triangle covering the block (as the min/max depth range from a single barycentrically interpolated triangle is a fast op) which has already passed the depth test.
