@@ -73,6 +73,11 @@ So maybe the reason why it still kinda works with 'discard' shaders is that the 
 
 > The Radeon HD 2000 series chips can use HiZ for both depth and stencil. However, for older hardware, HiZ only operates on depth values. For hardware prior to the Radeon HD 2000 series, all fragment rejection based on stencil values is on a per pixel granularity, and is performed in the Early Z stage which is later in the pipe.
 
+Later in the same document it states:
+> but there are cases where the stencil operation may interfere with HiZ causing it to be disabled. If either of z-fail or stencil-fail operations is not KEEP, HiZ gets disabled. This is because it can’t reject tiles if the stencil is to be updated for any pixel in the rejected tiles. This is the case with z-fail, and it could be the case for stencil-fail (depending on the outcome of the stencil test). The stencil-pass operation doesn’t interfere with HiZ though since stencil only passes if the depth test also passes, meaning that if a tile is rejected based on the depth test we’re guaranteed that the stencil-pass operation won’t get executed for any fragment in the tile. 
+
+Which supports my theory that if the HiZ stores the max depth for a block (or min depth in our reverse-Z case) then it would be very hard to compute a new conservative max or min-depth for the new triangle with holes made by 'discard' without actually doing a reduction over the newly produced values (expensive). Hence it would make no sense to update the HiZ buffer and the best we can do is disable updating it, yet still test against it.
+
 And in conclusion reverting the depth comparison function is performance suicide.
 
 # Modifying gl_FragDepth Round 2
@@ -86,3 +91,14 @@ Tried doing the test 2 setup from the 'discard' test, some of the cases change f
 6) [WORSE] 
 7) [WORSE]
 8) [SAME]
+
+# Masking out stuff at a certain depth (like particles)
+
+To make the test equal I disabled ZWrite on the meshes being drawn, so they dont cull themselves giving unfair advantage to the ZBuffer method
+1) Base perf without any masking
+2a) Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
+2b) Setting the viewport to half the screen and clearing it to 1.0 and using the depth test
+3) Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
+4a) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
+4b) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
+5) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
