@@ -63,3 +63,15 @@ Good news is, that 'discard' seems to not disable the early-Z test, i.e. the gro
 
 **Educated Guess**
 It seems that the Hi-Z & Early-Z is constructed as some sort of a block-cache (quadtree or something) which stores MaxZ or MinZ depending on comparison function (or both) so the cache block can only be overwritten confidently by an entire triangle covering the block (as the min/max depth range from a single barycentrically interpolated triangle is a fast op) which has already passed the depth test.
+
+# Modifying gl_FragDepth Round 2
+
+Tried doing the test 2 setup from the 'discard' test, some of the cases change for the better:
+1) Same :smile: 
+2) 210FPS Depth test enabled
+3) 210 FPS [BETTER - Changed!] (for some reason the shader compiler knows you're not changing the depth and is doing an early test but decides not to update the cache)
+4) [SAME]
+5) [SAME]
+6) [WORSE] 
+7) [WORSE]
+8) [SAME]
