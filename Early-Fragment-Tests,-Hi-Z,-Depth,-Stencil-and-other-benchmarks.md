@@ -102,3 +102,8 @@ To make the test equal I disabled ZWrite on the meshes being drawn, so they dont
 4a) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
 4b) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
 5) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
+
+# Other Notes
+
+## Always clear Depth and Stencil Buffer together
+> All ATI hardware stores depth and stencil information in the same buffer so for best performance it is  essential that both depth and stencil be cleared together. Otherwise a slower read/modify/write operation  will occur, like for instance only clearing the depth part of the buffer and leaving the stencil buffer untouched. 
