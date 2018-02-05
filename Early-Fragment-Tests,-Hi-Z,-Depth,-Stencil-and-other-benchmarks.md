@@ -105,8 +105,8 @@ To make the test equal I disabled ZWrite on the meshes being drawn, so they dont
 1) 57FPS Base perf without any masking
 2) 90FPS Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
 3) 89FPS Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test
-4) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
-5) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
+4) 89FPS Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
+5) 89FPS Drawing a screenquad over all of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
 
 For curiosity I enabled ARB_conservative_depth and set the layout qualifier to depth_unchanged in test (2) and wrote a depth of 0.0 (which in reverse depth equals to the far plane), and the value being written to gl_FragDepth was not honoured.
 
