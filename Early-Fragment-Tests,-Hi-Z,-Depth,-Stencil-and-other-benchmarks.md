@@ -1,6 +1,6 @@
 # Modifying gl_FragDepth
 
-Here are example benchmarks on Nvidia 1060 with a texture sampler heavy shader:
+Here are example benchmarks on Nvidia 1060 with a texture sampler heavy shader (1000 samples from a 2D texture per-pixel):
 1) 17FPS No tests, no depth attachment
 2) 60FPS Depth test enabled
 3) 12FPS Depth test enabled and writing `gl_FragDepth = gl_FragCoord.z;` in the shader
