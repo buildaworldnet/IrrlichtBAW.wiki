@@ -129,3 +129,5 @@ Basically you can still write to 'gl_FragDepth' if depth write is disabled with 
 
 # BIG QUESTION: Nvidia, AMD... Why can't I have Early-Z, discard and depth-write?
 It seems that I can test and output a different value using ARB_conservative_depth, so the logical capability is definitely there!
+
+The only explanation is they have a hardware atomic combined compareXStoreY(comparedepth,storedepth)-like function to update depth and they cannot test comparedepth separately from writing storedepth.
