@@ -96,12 +96,12 @@ Tried doing the test 2 setup from the 'discard' test, some of the cases change f
 
 To make the test equal I disabled ZWrite on the meshes being drawn, so they dont cull themselves giving unfair advantage to the ZBuffer method
 1) Base perf without any masking
-2a) Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
-2b) Setting the viewport to half the screen and clearing it to 1.0 and using the depth test
-3) Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
-4a) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
-4b) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
-5) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
+2) Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
+3) Setting the viewport to half the screen and clearing it to 1.0 and using the depth test
+4) Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
+5) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
+6) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
+7) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
 
 # Other Notes
 
