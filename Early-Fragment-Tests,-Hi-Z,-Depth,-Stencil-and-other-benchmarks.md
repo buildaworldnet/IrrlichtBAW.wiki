@@ -99,6 +99,8 @@ Tried doing the test 2 setup from the 'discard' test, some of the cases change f
 
 # Masking out stuff at a certain depth (like particles)
 
+According to [this guy](https://stackoverflow.com/questions/18740841/early-stencil-culling) 'discard' will also mess with the early stencil test :cry: 
+
 To make the test equal I disabled ZWrite on the meshes being drawn, so they dont cull themselves giving unfair advantage to the ZBuffer method
 1) Base perf without any masking
 2) Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
@@ -116,6 +118,12 @@ To make the test equal I disabled ZWrite on the meshes being drawn, so they dont
 ## Early-Z could still be enabled with 'discard' as long as depth-write mask is disabled
 According to the AMD/ATI document I was quoting from throughout this wiki page, that will definitely happen on Radeon hardware.
 As for Nvidia, I have not tested.
+
+## 'discard' also fucks with Early-Stencil tests
+But the question is if it also fucks with them if stencil mask is disabled? (analogous case to the depth situation)
+
+## You can still use a single quad for Stencil-tested lights in a vanilla deferred renderer
+Basically you can still write to 'gl_FragDepth' if depth write is disabled with conservative_depth.
 
 # BIG QUESTION: Nvidia, AMD... Why can't I have Early-Z, discard and depth-write?
 It seems that I can test and output a different value using ARB_conservative_depth, so the logical capability is definitely there!
