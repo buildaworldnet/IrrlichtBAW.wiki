@@ -13,7 +13,7 @@ Here are example benchmarks on Nvidia 1060 with a texture sampler heavy shader (
 It's surprising that 6,7 do not work, as they are consistent with the direction the the depth buffer (its a reverse depth buffer, so depth func is GEQUAL, even tester with just GREATER and got same results).
 Obivously (8) produces incorrect results visually.
 
-Still have to inspect the Z-Buffer results to see if NVidia violates the GL spec as from the _ARB_conservative_depth_  spec:
+Later tests (masking depth vs. stencil) revealed that sometimes NVidia violates the _ARB_conservative_depth_  spec:
 
 > The layout qualifier for gl_FragDepth specifies constraints on the final
         value of gl_FragDepth written by any shader invocation.  GL implementations
@@ -30,7 +30,7 @@ Still have to inspect the Z-Buffer results to see if NVidia violates the GL spec
         any modification to gl_FragDepth, but the rest of the GL assume that
         gl_FragDepth is not assigned a new value.
 
-Most probably Nvidia writes correct values to the Z-Buffer
+**Naughty Naught NVIDIA**
 
 **But Nvidia fucked up implementing ARB_conservative_depth fully in both OpenGL and DirectX!**
 [Here's a guy that had the same issue with reverse depth buffer under DX](https://www.gamedev.net/forums/topic/630218-conservative-depth-output-1-zw-depth-earlydepthstencil-and-early-z/)
@@ -104,10 +104,11 @@ According to [this guy](https://stackoverflow.com/questions/18740841/early-stenc
 To make the test equal I disabled ZWrite on the meshes being drawn, so they dont cull themselves giving unfair advantage to the ZBuffer method
 1) 57FPS Base perf without any masking
 2) 90FPS Drawing a screenquad at depth 1.0 over half of the screen and using the depth test
-4) 89FPS Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test(what depth test to use? conservative depth?)
-5) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
-6) Setting the viewport to half the screen and clear stencil to 1, then use stencil test only
-7) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
+3) 89FPS Drawing a screenquad over half of the screen and writing out specified depth to gl_FragDepth (1.0) and using depth test
+4) Drawing a screenquad over half the screen and set stencil to 1 without depth or stencil test, then use stencil test only
+5) Drawing a screenquad over half of the screen and using 'discard' to not overwrite the other half, setting the stencil to 1, then use stencil test
+
+For curiosity I enabled ARB_conservative_depth and set the layout qualifier to depth_unchanged in test (2) and wrote a depth of 0.0 (which in reverse depth equals to the far plane), and the value being written to gl_FragDepth was not honoured.
 
 **Conclusion**
 Seems that Early-Z & Hi-Z disables only for the current shader, and can be restored without rebinding the FBO or clearing the ZBuffer, which is nice, considered that when I started programming GPUs (Nvidia 9600) a single discard or depth write would disable Early-Z for the remainder of the frame.
