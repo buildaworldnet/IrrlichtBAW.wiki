@@ -1,6 +1,8 @@
 For the 0.3 Release:  
-0) Atomic Reference Counting
 1) My own render state update system, as some render commands/materials dont need to check and update every render state
+
+For the 0.3.1 Release:
+1) Atomic Reference Counting
 2) Compute Shaders
 
 For the 0.4 Release:
