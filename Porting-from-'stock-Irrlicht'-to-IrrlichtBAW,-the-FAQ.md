@@ -92,7 +92,8 @@ Either for a magical reason you are missing some compile flags (especially the S
 **21. What hardware do you support?**
 
 AVX capable CPU.
-The GPU must support OpenGL 4.3 core profile, ARB/EXT_direct_state_access, ARB_texture_storage, ARB_buffer_storage and a few other minor extensions which have 99% coverage across even older GPUs (except for Mac OS).
+The GPU must support OpenGL 4.3 core profile, `ARB/EXT_direct_state_access`, `ARB_texture_storage`, `ARB_buffer_storage` and a few other minor extensions which have 99% coverage across even older GPUs (except for Mac OS).
+Also the GPU must still receive driver updates from the manufacturer on your OS.
 
 **22. I get runtime errors and OpenGL errors when running the examples**
 
