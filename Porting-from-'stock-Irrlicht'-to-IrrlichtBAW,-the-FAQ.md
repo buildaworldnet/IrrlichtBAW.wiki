@@ -74,6 +74,30 @@ But please please please, use the .baw format as it will cut your loading time b
 That's right, use CMake, Codeblocks (Linux only) or VisualStudio (Windows).
 Makefile only works with `make serverlib BAW_SERVER=1 NEW__MESHES_DONE=1 NDEBUG=1`
 
+**18. Where's the GUI?**
+
+It's gone, it was inefficient, heavily integrated with the old Irrlicht drawing methods and I don't have my own replacement for it.
+Also I don't think a GPGPU/Rendering library should have a built-in GUI.
+GUI's are complex and an entire field in themselves.
+Use CEGUI, ImGUI, AntTweakBar or anything else, just make sure it batches its draw calls and can render everything from one GUI atlas/array back to front.
+
+**19. Why can't the engine automagically instance my nodes, can we have automatic instancing?**
+
+NO, for best performance instance data needs to live in a contiguous memory array.
+
+**20. I get compile errors such as `target specific option mismatch`, `error: ‘dynamic_cast’ not permitted with -fno-rtti`** 
+
+Either for a magical reason you are missing some compile flags (especially the SSE3/AVX), or you're using the wrong project/make system look at point 17.
+
+**21. What hardware do you support?**
+
+AVX capable CPU, GPU which still gets OpenGL driver updates from the manufacturer (5 years old for nvidia, 4 AMD, 2-3 Intel).
+
+**22. I get runtime errors and OpenGL errors when running the examples **
+
+Are you running an Intel HD Graphics GPU on Windows which is more than 2 years old? If yes then blame Intel.
+But seriously test with a different GPU and if the problem persists open an issue.
+
 **30. Where is Transform Feedback?**
 
 Obsoleted, not available in Vulkan. 
