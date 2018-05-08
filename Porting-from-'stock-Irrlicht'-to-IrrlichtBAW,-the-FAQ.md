@@ -24,26 +24,52 @@ My best bet is that you're not passing down the uniforms (push_constants in Vulk
 
 Use explicit `layout` qualifiers on the samplers in your GLSL, so that they automatically correspond to Texture Layers/Slots in video::SMaterial.
 
+**7. Did you remove f32,s8,u8,s16,u16,s32,u32 just to mess with people and break compatibility on purpose?**
+
+No I just felt that doing everything your own way including basic STL containers such as vector,string, etc. burdens the engine developer with their maintenance.
+`stdint.h` should provide you with all the joy in the world across all major platforms.
+If you need vector<> and string<> to perform well on small data sets with very frequent construction and destruction, please provide custom allocators, not rewrite the entire container!
+
+**8. Why are the examples_tests not nicely documented in Irrlicht tutorial format?**
+
+No time, but I guess you can start?
+
+**9. Why does the tutorial generating doxygen script not work?**
+
+See point 8.
+
 **10. Will you support BigEndian, Xbox, PS3?**
 
 No, we're always aiming to support the new platforms we don't support yet, not tether ourselves to the old ones.
 
-**11. Where's the Android support?**
+**11. Will you support 32bit Operating Systems?**
+
+Absolutely not, we rely and require 16byte aligned allocations and have no desire to deal with mixed-size pointers and `size_t`, especially now that new 32bit OS images and GPU driver releases are going extinct.
+
+**12. Where's the Android support?**
 
 We're working on it (depends on Vulkan)
 
-**12. Where's the Mac and iOS support?**
+**13. Where's the Mac and iOS support?**
 
 Through MoltenVK once Android support is complete, you can thank Apple for that (sabotaging OpenGL and leaving half-baked 4.2 drivers).
 
-**13. Where's platform XYZ support?**
+**14. Where's platform XYZ support?**
 
 There where there is a contributor to IrrlichtBAW developing on that platform.
 
-**14. Will you support DXR, DX11, DX12, Metal, OpenGL ES, CUDA ?**
+**15. Will you support DXR, DX11, DX12, Metal, OpenGL ES, CUDA ?**
 
 No, no, no, no, no, no.
 But I wouldn't say no to contributions that would develop the OpenCL device.
+
+**16. Irrlicht supports 3d mesh format .xyz and texture format .abc why don't you?**
+
+Because retro-fixing all existing loaders to thread-safe, fitting the new data-buffer->MeshFormat->MeshBuffer paradigm and optimized takes time, right now we're only focusing on getting .obj, .ply, .stl, .3ds and .x working for meshes and .jpg, .png, .dds and .khr for textures.
+COLLADA or the newer Khronos exchange format could be a nice addition.
+But please please please, use the .baw format as it will cut your loading time by a factor of 4 to 100.
+
+**17.**
 
 **30. Where is Transform Feedback?**
 
@@ -71,3 +97,6 @@ SSBOs can do everything ACBs can do and more!
 In your GLSL shader source!
 Vulkan requires it, OpenGL 4.3 allows it, so better use these layout qualifiers!
 Plus its less OpenGL API work for us!
+
+**330. What are all these obsoleted features still doing in the code?**
+Haven't had time to replace them with these ultra modern things yet!
