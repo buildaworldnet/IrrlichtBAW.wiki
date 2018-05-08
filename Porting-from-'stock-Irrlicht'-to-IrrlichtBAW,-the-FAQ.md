@@ -69,7 +69,10 @@ Because retro-fixing all existing loaders to thread-safe, fitting the new data-b
 COLLADA or the newer Khronos exchange format could be a nice addition.
 But please please please, use the .baw format as it will cut your loading time by a factor of 4 to 100.
 
-**17.**
+**17. Makefile isn't working.**
+
+That's right, use CMake, Codeblocks (Linux only) or VisualStudio (Windows).
+Makefile only works with `make serverlib BAW_SERVER=1 NEW__MESHES_DONE=1 NDEBUG=1`
 
 **30. Where is Transform Feedback?**
 
