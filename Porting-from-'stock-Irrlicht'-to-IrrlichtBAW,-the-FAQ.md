@@ -94,12 +94,12 @@ Either for a magical reason you are missing some compile flags (especially the S
 AVX capable CPU, GPU which still gets OpenGL driver updates from the manufacturer (5 years old for nvidia, 4 AMD, 2-3 Intel).
 The GPU must support OpenGL 4.3 core profile, ARB/EXT_direct_state_access, ARB_texture_storage, ARB_buffer_storage and a few other minor extensions which have 99% coverage across even older GPUs (except for Mac OS). 
 
-** 22. I get runtime errors and OpenGL errors when running the examples **
+**** 22. I get runtime errors and OpenGL errors when running the examples ****
 
 Are you running an Intel HD Graphics GPU on Windows which is more than 2 years old? If yes then blame Intel.
 But seriously test with a different GPU and if the problem persists open an issue.
 
-**23. I get over 2000 warnings when compiling **
+****23. I get over 2000 warnings when compiling ****
 
 We know, we will fix them one day. If they bother you that much, please fix some, test and submit a pull request.
 
