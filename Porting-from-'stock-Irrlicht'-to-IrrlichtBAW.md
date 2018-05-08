@@ -1,8 +1,12 @@
 **1. Do I have to use shaders?**
+
 Yes you do, every engine does, even stock Irrlicht does it for everything other than EMT_SOLID and EMT_TRANSPARENT*.
+
 **2. Where's EMT_* (E_MATERIAL_TYPE) from Irrlicht?**
+
 Gone, forever. There's only EMT_SOLID and 3 variants of simple 1 channel output transparency, of which 1 is soon to be removed.
 The built-ins are there for debug, only so you can see the basic geometry of a model and it's first texture.
+
 **3. Can I use this engine without learning shaders?**
 No, now go back with your toys to the Unity or Unreal Blueprint sandbox.
 **3. Why is my shader not compiling?**
