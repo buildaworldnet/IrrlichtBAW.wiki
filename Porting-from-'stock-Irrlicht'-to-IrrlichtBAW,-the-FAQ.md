@@ -104,6 +104,21 @@ But seriously test with a different GPU and if the problem persists open an issu
 
 We know, we will fix them one day. If they bother you that much, please fix some, test and submit a pull request.
 
+**24. Where are the special Irrlicht scene node types such as Octree, Terrain, Water and Quake**
+
+Gone, they were too specialized (Quake), too last-gen and inefficient (octree and terrain) and irrelevant (water) to be rewritten, tested and maintained for eternity.
+I will accept pull requests to irr::ext:: of decent ports of such features (please use compute shader for terrain and octree).
+
+**25. Where are the software drivers?**
+
+They're gone, its unreasonable to emulate features of even the most basic core-profile OpenGL 4.3 driver (trust me, I did a 5% OpenGL 3.3 core software emulator for a university project and it took ages), and I WILL NOT ADD a fixed function API (or API of any kind that the most rich advanced Vulkan device will not support).
+Only the Burning's video is left for simple 2D drawing.
+
+**26. Why is Burning's video driver broken?**
+
+Because it's meant to draw only 2D images for the purpose of having some debug visual output when an OpenGL context cannot be initialized (updaters, error messages, etc.).
+We plan to cut it down more or give explicit access to an SDL2 window for software blitting.
+
 **30. Where is Transform Feedback?**
 
 Obsoleted, not available in Vulkan. 
