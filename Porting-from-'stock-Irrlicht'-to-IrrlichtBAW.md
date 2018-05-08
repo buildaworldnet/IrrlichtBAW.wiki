@@ -1,6 +1,6 @@
 **1. Do I have to use shaders?**
 
-Yes you do, every engine does, even stock Irrlicht does it for everything other than EMT_SOLID and EMT_TRANSPARENT*.
+Yes you do, every engine does, even stock Irrlicht does it for everything other than EMT_SOLID and EMT_TRANSPARENT* .
 
 ****2. Where's EMT_* (E_MATERIAL_TYPE) from Irrlicht?****
 
@@ -8,35 +8,66 @@ Gone, forever. There's only EMT_SOLID and 3 variants of simple 1 channel output 
 The built-ins are there for debug, only so you can see the basic geometry of a model and it's first texture.
 
 **3. Can I use this engine without learning shaders?**
+
 No, now go back with your toys to the Unity or Unreal Blueprint sandbox.
-**3. Why is my shader not compiling?**
+
+**4. Why is my shader not compiling?**
+
 Most probably because you haven't put `#version XXX core` at the top of the shader where XXX>=430
 Make sure your shader is made for GLSL core profile (the one where you pass everything down yourself and explicitly define binding points for inputs and outputs).
-**4. I have my shader but the object its drawing has disappeared.**
-My best bet is that you're not passing down the uniforms or Uniform Buffer Objects which define the transformation matrices for your vertex shader.
-**5. My shader is showing the wrong texture.**
+
+**5. I have my shader but the object its drawing has disappeared.**
+
+My best bet is that you're not passing down the uniforms (push_constants in Vulkan) or Uniform Buffer Objects which define the transformation matrices for your vertex shader.
+
+**6. My shader is showing the wrong texture.**
+
 Use explicit `layout` qualifiers on the samplers in your GLSL, so that they automatically correspond to Texture Layers/Slots in video::SMaterial.
 
 **10. Will you support BigEndian, Xbox, PS3?**
+
 No, we're always aiming to support the new platforms we don't support yet, not tether ourselves to the old ones.
+
 **11. Where's the Android support?**
+
 We're working on it (depends on Vulkan)
+
 **12. Where's the Mac and iOS support?**
+
 Through MoltenVK once Android support is complete, you can thank Apple for that (sabotaging OpenGL and leaving half-baked 4.2 drivers).
 
+**13. Where's platform XYZ support?**
+
+There where there is a contributor to IrrlichtBAW developing on that platform.
+
+**14. Will you support DXR, DX11, DX12, Metal, OpenGL ES, CUDA ?**
+
+No, no, no, no, no, no.
+But I wouldn't say no to contributions that would develop the OpenCL device.
+
 **30. Where is Transform Feedback?**
+
 Obsoleted, not available in Vulkan. 
 For a good reason, see point #32.
+
 **31. Will you implement predicated/conditional rendering?**
+
 Obsoleted, not available in Vulkan.
 Occlusion queries are a really bad idea for culling, even if done through conditional rendering.
 Because the driver still has to set everything up and validate because the only commands affected are Draw,Dispatch,Clear and Blit.
 Also you need one query per one condition, which inflates the number of drawcalls by a factor of 3 if you were to cull all objects like this.
 As a side effect it would either break your batching and instancing or require to be too great granularity which would cease to be effective (one big query for all instances).
 This is why you should use SSBOs (with atomics if you need exact pixel counts) to perform your culling all in one go, then transform (and compact) the results into an IndirectDraw buffer (and use the `indirect_parameters` extension for bonus points).
+
 **32. Where are Atomic Counter Buffers?**
+
 Obsoleted, ACBs are now really implemented as SSBOs.
 They are relics of the past from DX10/OpenGL3.3 when hardware didn't have global atomic operations and SSBOs.
 You can make append/consume buffers which perform far better when emulating your transform feedback with a compute shader, as you can compact your output in shared memory first before writing out to global, reducing atomic contention.
 SSBOs can do everything ACBs can do and more!
 (Most notably they allow you to use millions of individual counters at once and do more atomic operations than just increment,decrement,compare-and-swap and fetch)
+
+**33. Where can I set my SSBO, UBO, Fragment Output, Attribute etc. bindings?**
+In your GLSL shader source!
+Vulkan requires it, OpenGL 4.3 allows it, so better use these layout qualifiers!
+Plus its less OpenGL API work for us!
