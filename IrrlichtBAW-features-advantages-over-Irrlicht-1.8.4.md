@@ -1,0 +1,58 @@
+- Threaded OpenGL usage possible (update/make textures, or even render in another thread)
+- Reverse 32bit Floating Point Depth Buffers by default
+- Direct State Access, Texture Storage and Buffer Storage extensions used by default
+- COpenGLState class to capture OpenGL global state of a context and restore any changes or default state before and after using 3rd party middlewares such as SilverLining or CEGUI
+- Reworked Shader Constant Callback and setting uniforms with a more performance friendly mechanism
+- Tessellation Shaders (DX11/OpenGL 4.0 feature)
+- Transform Feedback
+- IInstancedMeshSceneNode with GPU culling and LoD determination
+- Hardware (GPU) Skinning
+- MetaBuffer classes allowing to allocate from a GPU buffer in various ways
+- 3D Texture Support
+- 2D Texture Arrays Support
+- MSAA 2D and 2D Array Texture Support
+- Texture Buffer Objects
+- Cubemap and Cubemap Array Textures
+- Layered FBOs
+- Ability to use UBOs and SSBOs (with some explicit binding for now)
+- DDS Texture Support with compressed data load and explicit mip-chain specification
+- Manual Mip Map specification and loading (useful when you generate your own with the superior sinc filter or load DDS DXT compressed files with explicit mip maps)
+- FBO Blitting (super fast rendertarget copy and MSAA resolve)
+- Explicit FBO setups for render targets (with render to 2DArray and 3D texture support, including layered modes)
+- OpenGL 4.3 core profile compliant context creation
+- All shader materials (no fixed function materials)
+- IGPUBuffer and ICPUBuffer centered architecture making it possible to circulate data around GPU-side (mesh to texture, texture to mesh without CPU interaction and more!)
+- Flexible Vertex Format in Meshe Buffers (up to 16 attributes of all formats like float, signed/unsigned and normalized/unnormalized integers) which can share (pool) the same underlying GPU-Buffer!
+- MeshBuffers which can have 16,32bit or NO INDICES AT ALL!
+- Support for all Primitive Types in meshes (patches, lines, strips, fans etc.)
+- IGPUTransientBuffer for threaded streaming of data into OpenGL (yes, direct DMA pointer dereference into GPU VRAM, even in a thread without an OpenGL context)
+- Granular GPU/CPU Buffer (basically a std::vector<>/irr::core::array<> for your opaque buffer data)
+- Automatic 10bit normal quantization for static meshes (.obj and .x) saving 8 bytes-per-vertex
+- MeshBuffer Optimization including Overdraw, Pre and Post Transform Cache and Quantization, like AMD Compressonator.
+- Many Small Code examples to learn from
+- SSE3 Accelerated Math classes (quaternion, vector, matrix3x4), resulting in performance increase of Animation, etc.
+- Tested on NVIDIA, Intel and AMD, Windows and Linux
+- Visual Studio 2016 Project
+- 4x3 Matrix class used for the entire scene graph, giving faster inverses and multiplications
+- Cached Absolute Transformation updates (only recompute the whole ancestor chain of transforms for nodes that actually need it and only as far as needed)
+- Cached Model View Projection states (combinations of world, view and proj matrices available at all times and corresponding normal matrices)
+- RasterizerDiscard flag which prevents the shader from progressing onto the fragment stage (feedback transform loops with no display)
+- Full GPU Query Support, not only occlusion, but TIMESTAMP, TIME_ELAPSED, and primitves-generated
+- ARB_query_buffer_object support so you can store your query results in IGPUBuffer{s} avoiding a GPU->CPU transfer
+- *Precise* functions for multiplying matrix4x3 together and matrix4 with matrix4x3 using double precision arithmetic
+- Removed glPolygonOffset from the material
+- OpenCL device stub, finds associated device with the rendering GPU and can report number of GPU cores
+- CPU culling workarounds for small instance counts to avoid GPU idling
+- Normal quantization to 30bit in x meshes, even ones which use Skinning
+- MultiDrawIndirect and DrawIndirect handles to GL functions (can use this OpenGL feature if desired)
+- Stack Unwinding object tracker which helps to find memory leaks/lost resources
+- ConvertUTF library for conversions between UTF8 and WString
+- GLSync Fences for asynchronous GPU<=>RAM data transfers and omission of mesh rendering when data not ready
+- Fast Hash algorithm for high throughtput non-secure non-cryptographic hashing (xxHash256)
+- Splines for 3D path interpolation
+- Ability to attach a 3D Texture to an FBO in layered mode
+- MSAA Renderbuffers
+- ARB_texture_barrier support
+- Own binary format for very very fast loading
+- Curated Extensions sub-repository (https://github.com/buildaworldnet/IrrlichtBAW/tree/master/ext)
+- Cleaner API State change scheduling and state-tracking
