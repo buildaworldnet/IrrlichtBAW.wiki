@@ -13,9 +13,11 @@ Now lets say you want to make your extension to the engine public and integrate 
 This is why in a spirit similar to Khronos and the OpenGL Extension Registy, you just need drop us a pull request with just modifications to E_BLOB_TYPE enum and with your requested IDs you want to request and their EBT_EXT_*=ID enum names (enum names for extensions must begin with EBT_EXT_ ).
 
 **Example**
-`   // Bob's Lightmapping System Extension 
+```
+    // Bob's Lightmapping System Extension 
     EBT_EXT_SPHERICAL_HARMONIC_PROBE_GRID=0x15555u,
-    // End of Bob's Lightmapping System Extension`
+    // End of Bob's Lightmapping System Extension
+```
 
 Ideally we want to keep the whole registry contiguous and ascending in order.
 
