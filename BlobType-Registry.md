@@ -4,7 +4,7 @@ We made the format extensible so you can add more blob IDs than E_BLOB_TYPE.
 
 First off, whatever the current version of the Engine, EBT_COUNT is the number of currently defined used and supported blob types.
 
-Secondly, we've reserved the first 16k type IDs with EBT_LAST_RESERVED_BLOB_TYPE_ID=0xffffu.
+Secondly, we've reserved the first 64k type IDs with EBT_LAST_RESERVED_BLOB_TYPE_ID=0xffffu.
 
 When you write your extensions to the BAWFile system, like asset loaders/savers, archive loaders, etc. you need to pick unique blob IDs for your custom blobs which are past the 16k mark .
 
