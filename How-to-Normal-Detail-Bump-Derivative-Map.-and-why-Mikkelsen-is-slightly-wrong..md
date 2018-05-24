@@ -8,7 +8,7 @@ In this image from wikipedia, the bump map is the middle one, it could essential
 Essentially a derivative of this heightfield is calculated at runtime from the bump map using pixel differences. The theory behind it is identical to **Dot3 Normal Mapping** and **Derivative Mapping** although in the presence of shared vertices and mipmapping the results are VASTLY different.
 
 You can actually convert a bump map to a (signed) tangent-space normal map fairly easily:
-```
+```glsl
 vec3 alongX = vec3(1,0,(bumpMap(u+1,v)-bumpMap(u,v))*bumpiness);
 vec3 alongY = vec3(0,1,(bumpMap(u,v+1)-bumpMap(u,v))*bumpiness);
 tangentSpaceSignedNormalMap(u,v) = normalize(cross(alongX,alongY));
@@ -30,9 +30,8 @@ In this image from wikipedia, the normal map is the middle one. It encodes the a
 The way it works is you provide it with a tangent space (more on that later), which is a kind-of coordinate system aligned to the surface of your triangle. I say kind-of because it deals only with the rotation/orientation, not with translation or scaling.
 
 The way you get a view-space normal is by applying 3x3 matrices `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat*normalMapValue` , for world-space and object-space hack off 1 and 2 transforms off the front respectively.
-The whole sequence of `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat` can be precomputed and stored per-triangle (actually per-vertex but more on that later)
 
-Obviously simple blending is impossible here, but you could treat 
+The whole sequence of `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat` (or whatever length daisy chains of transforms) can be precomputed into one matrix which nicely enough (in theory) has its columns correspond to the per-triangle (actually per-vertex) normal, tangent and bitangent.
 
 ### Object Space Normal Mapping
 ![Object Space Normal Mapping - image from polycount wiki](http://wiki.polycount.com/w/images/8/8a/Normalmap_worldspace.jpg)
@@ -46,9 +45,33 @@ Limitations:
 * If your mesh doesn't have unique UVs resultant from unwrapping (box with same texture on all sides) and has a lot of repetitive texturing (long curved wall of tiles) then you will need to waste a lot of texture space
 * Doesn't work with animation, skinning or deformation
 
+### For Both Methods
+
+Obviously simple blending is impossible here, but you could treat one normal map applied on another as the perturbation of the previous.
+
+I will only cover the case of tangent space normal mapping here, similar logic can be applied to detail mapping an object space normal map with a tangent space one on top.
+**SIDENOTE:** This is especially important (and unrelated to the choice of normal perturbation method) for blending in decals into the GBuffer!!!
+
+Most people cite "Reoriented Normal Maps" with reverence and a hint of dark vodoo magic, but anyone with half a brain sees that simple lerping of two Dot3 normal maps (tangent or object) won't work for the same reason Goraud Shading looks bad and the same reason you need to normalize your normal in the pixel shader when rendering smooth objects.
+The idea is that you can construct another tangent space for your pixel in the previous normal map, and use that tangent space to rotate (reorient) the current normal map's normal.
+This is easy if the UV coordinates for sampling the two normal are the same (except for scaling) as you can simply calculate the tangent of the pixel in the normal map as `cross(vec3(0,1,0),prevNormalMapVal)`.
+
+At a high level what is happening is:
+```
+ViewNormalMat*WorldNormalMat*LocalTriangleTangentSpaceMat*TSpaceFromNMap(nmap0value)* ... TSpaceFromNMap(nmapjvalue)* ... nmapNvalue
+```
+for N normal maps concatenated together.
+
+**Note:** Order of concatenation matters, these are matrix transforms so it matters if you are putting a rust facet on a metal panel facet or a metal panel facet on a rust facet.
+
+We actually apply a static small surface wrinkle detail normal map onto our dynamic FFT generated normal map for water rendering in BaW.
+
+So I guess because I'm too lazy to layout the math for rotating the normals when different UV coordinates are used, so I'll link to "Reoriented Normal Maps" as well
+https://colinbarrebrisebois.com/2012/07/17/blending-normal-maps/#more-443
+
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
-## The Small and Bad
+## The Tiny and Good
 Essentially fearmongering, with regards to whether you do calculate your tangent space with normalized (made into unit length) normal and tangent.
 https://wiki.blender.org/index.php/Dev:Shading/Tangent_Space_Normal_Maps
 
@@ -73,3 +96,9 @@ But more on that later...
 However the previous sentence in that paragraph is 100% correct.
 > will keep the vertex normal and the vertex tangent normalized in the vertex shader.
 If the vertex shader output orientations (normal, tangent, light vector, half vector etc.) are not unit length then pixel shader interpolated inputs will be vastly off the supposed value, it will compute a wrong weighted average.
+
+But overall this technique is not wrong in itself.
+
+## The Small and the Bad
+
+## The Big and the (F)Ugly
