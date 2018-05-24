@@ -7,6 +7,45 @@ In this image from wikipedia, the bump map is the middle one, it could essential
 
 Essentially a derivative of this heightfield is calculated at runtime from the bump map using pixel differences. The theory behind it is identical to **Dot3 Normal Mapping** and **Derivative Mapping** although in the presence of shared vertices and mipmapping the results are VASTLY different.
 
+You can actually convert a bump map to a (signed) tangent-space normal map fairly easily:
+```
+vec3 alongX = vec3(1,0,(bumpMap(u+1,v)-bumpMap(u,v))*bumpiness);
+vec3 alongY = vec3(0,1,(bumpMap(u,v+1)-bumpMap(u,v))*bumpiness);
+tangentSpaceSignedNormalMap(u,v) = normalize(cross(alongX,alongY));
+```
+Going back the other way is more complicated, it requires solving a poisson equations (from gradient field to original function) or an inverse of the really large sparse matrix equivalent to the above "kernel", but it can be done.
+(I've done it once through an FFT and an iFFT with frequency space multiplication of the inverse of the kernel, the ringing was baaad)
+
+Greatest advantage of this method is ability to mix bump maps intuitively.
+
+## Normal (Dot3) Mapping
+
+Of this there are two major variants, object space and tangent space. Tangent Space Normal mapping is what is usually meant when one sees or hears "Normal Mapping" or the misused "Bump Mapping", its by far the longest used and most popular technique in this century's video games.
+
+### Tangent Space Normal Mapping
+![A Tangent Space Normal Map](https://upload.wikimedia.org/wikipedia/commons/2/2e/Normal_map_example_with_scene_and_result.png)
+
+In this image from wikipedia, the normal map is the middle one. It encodes the artificial normal deviation from the normal of the surface being modified (taken to be Z+), most of the time its encoded in the RGB channels of the texture, sometimes it can be re-parametrized to optimize for blending (mipmapping) more gracefully or storage and have its Z component dropped (which can be reconstructed as `sqrt(1-x*x-y*y)`).
+
+The way it works is you provide it with a tangent space (more on that later), which is a kind-of coordinate system aligned to the surface of your triangle. I say kind-of because it deals only with the rotation/orientation, not with translation or scaling.
+
+The way you get a view-space normal is by applying 3x3 matrices `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat*normalMapValue` , for world-space and object-space hack off 1 and 2 transforms off the front respectively.
+The whole sequence of `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat` can be precomputed and stored per-triangle (actually per-vertex but more on that later)
+
+Obviously simple blending is impossible here, but you could treat 
+
+### Object Space Normal Mapping
+![Object Space Normal Mapping - image from polycount wiki](http://wiki.polycount.com/w/images/8/8a/Normalmap_worldspace.jpg)
+
+This one is dead simple, store object-space (a.k.a. model-space) normal XYZ in signed RGB texture and just sample that and forget about interpolating the normal from the vertex shader to the pixel shader.
+Works wonderfully, no seams with shared vertices, no extra tangent space per-vertex attribute and so on.
+
+Limitations:
+* Simple detailmapping is impossible/very hard
+* Pixel shader actually doesn't get much faster if you want view-space normals, you still need a mat3 transform
+* If your mesh doesn't have unique UVs resultant from unwrapping (box with same texture on all sides) and has a lot of repetitive texturing (long curved wall of tiles) then you will need to waste a lot of texture space
+* Doesn't work with animation, skinning or deformation
+
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
 ## The Small and Bad
