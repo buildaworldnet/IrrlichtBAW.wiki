@@ -69,6 +69,24 @@ We actually apply a static small surface wrinkle detail normal map onto our dyna
 So I guess because I'm too lazy to layout the math for rotating the normals when different UV coordinates are used, so I'll link to "Reoriented Normal Maps" as well
 https://colinbarrebrisebois.com/2012/07/17/blending-normal-maps/#more-443
 
+## Derivative Maps
+
+Its hard to tell apart a Z-dropped compressed tangent space normal map from a derivative map.
+
+Don't get fooled by the marketing hype, its just plain old Bump Maps with the differencing operator precomputed (so only the Z component of `alongX` and `alongY` gets stored).
+They have been invented before and have gone out of fashion some time ago, only to reappear again.
+
+I initially thought it was just a shader optimization, but I was made aware by one blog post that the bilinear filtering leads to problems in the differencing operator.
+> The main problem is that the height texture is using bilinear filtering, so the gradient between any two texels is constant. This causes large blocks to become very obvious when up close.
+Obviously linear interpolation (sawtooth hat function) is a C0 function, which can only be differentiated once (except at bends), so our derivative of the linearly interpolated bump map will be rather discontinuous.
+
+Derivative Maps store the gradient already, and thats being interpolated giving us a C0 approximation to the derivatives, which solves a large headache.
+
+These things also blend nicely thanks to the fact that derivation of a sum is distributive!
+With enough precision (no clipping at 1.0) blending two resultant derivative maps is exactly the same as a derivative map made from two blended heightmaps.
+
+The only downside is, you need to know your maximum possible derivative size ahead of time and scale the derivatives by that, and store that scaling factor too!
+
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
 ## The Tiny and Good
