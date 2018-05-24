@@ -22,11 +22,11 @@ The cross product gives us a vector perpendicular to two input vectors, I could 
 
 Remember distributivity over scalar multiplication ?
 
-![(aN) \times  (bT) = ab (N \times  T)](http://latex.codecogs.com/gif.download?%28aN%29%20%5Ctimes%20%28bT%29%20%3D%20ab%20%28N%20%5Ctimes%20T%29)
+![Eq1](http://latex.codecogs.com/gif.download?%28aN%29%20%5Ctimes%20%28bT%29%20%3D%20ab%20%28N%20%5Ctimes%20T%29)
 
 Normalization introduces a divide by the magnitude
 
-![|aN \times  bT| = ab|N||T|sin(\theta)](http://latex.codecogs.com/gif.download?%7CaN%20%5Ctimes%20bT%7C%20%3D%20ab%7CN%7C%7CT%7Csin%28%5Ctheta%29)
+![Eq2](http://latex.codecogs.com/gif.download?%7CaN%20%5Ctimes%20bT%7C%20%3D%20ab%7CN%7C%7CT%7Csin%28%5Ctheta%29)
 
 It also mentions how computing the bitangent (a.k.a. cotangent) "is constructed here to avoid the use of an additional interpolater", not only is it an optimization but its also necessary for correctness!
 But more on that later...
