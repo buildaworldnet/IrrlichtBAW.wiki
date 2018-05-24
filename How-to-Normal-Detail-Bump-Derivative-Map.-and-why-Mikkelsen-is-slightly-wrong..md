@@ -15,5 +15,6 @@ https://wiki.blender.org/index.php/Dev:Shading/Tangent_Space_Normal_Maps
 Cross product is not a dot product, it's magnitude has no bearing on the result of the bitangent/cotangent calculation, especially if we normalize straight after.
 The cross product gives us a vector perpendicular to two input vectors, I could literally scale the two inputs by arbitrary positive-valued noise and still get the same answer after normalization.
 
+![equation](http://latex.codecogs.com/gif.latex?s%3D%5Ctext%20%7B%20sensor%20reading%20%7D) 
 ![](http://latex.codecogs.com/gif.download?aN%20%5Ccross%20bT%20%3D%20ab%7CN%7C%7CT%7Csin%28%5Ctheta%29)
  
