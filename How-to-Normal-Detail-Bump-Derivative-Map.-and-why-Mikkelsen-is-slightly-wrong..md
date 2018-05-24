@@ -101,4 +101,27 @@ But overall this technique is not wrong in itself.
 
 ## The Small and the Bad
 
+I've been working on a proof for a theorem that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
+* The UV space for texturing and normal mapping is the same
+* The vertices are shared
+
+Obviously this problem is not applicable to flat shaded triangles (normals actually colinear with physical triangle plane normal).
+
+If this theorem is true, we have two implications.
+
+### Calculating the Bitangent in Pixel Shader is necessary, not optional [Small]
+
+The optimization to avoid the interpolator is actually necessary, as the interpolated bitangent from vertex bitangents will not be able to stay orthogonal to either the tangent or the normal!
+
+### Actually using the Interpolated Tangent is sketchy at best and useless at worst [Ugly]
+
+In order for tangent space normal mapping to make sense, we need to ensure that the interpolated tangent vector is orthogonal to the interpolated normal vector.
+So what the renderer (output shader) and the sampler (baker) are missing is to allow for a correction to the interpolated tangent vector in the pixel shader, before the bitangent calculation.
+```glsl
+tangent = tangent-normal*dot(normal,tangent);
+```
+We could apply some other correction.
+
+Now this means that the bakers which implement normal map baking assuming mikkTSpace tangent spaces, would need that step applied too in reverse and you need to re-bake all your normal maps :duck: 
+
 ## The Big and the (F)Ugly
