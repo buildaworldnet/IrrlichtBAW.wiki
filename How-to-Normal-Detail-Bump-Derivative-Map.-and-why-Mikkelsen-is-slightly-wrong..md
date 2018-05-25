@@ -206,6 +206,23 @@ Now this means that the bakers which implement normal map baking assuming mikkTS
 
 ## The Big and the (F)Ugly [You can't get Tangent Space Normal Mapping to Work!]
 
+Both of these non-working solutions have further implications for tangent space normal mapping lighting seams, which are a separate problem arising from vertex sharing, UV unwrapping and bilinear filtering.
+
+### Separate Vertices and Faceted Triangles [NOT A SOLUTION]
+
+Having smooth vertex normals on surfaces which are supposed to be smooth is necessary and very useful because as we zoom out and away from the mesh the normal/bump/derivative map will tend towards identity (no perturbation) thanks to texture filtering.
+If the underlying triangle faces are faceted then we are presented with the problem of huge change (degradation) in lighting quality especially on things that are supposed to be smooth (trees, statues, characters). The following are not arguments and solutions to this problem:
+*Simply drawing a smooth mesh without normal maps at a certain distance (abrupt change in lighting)
+*Custom Mip Map Generation algorithm (mip map size decreases at a certain point its impossible to compensate for the would-be triangle curvature as bilinear!=phong interpolation).
+
+### Smoothing Vertex Normals but separate Tangents or UVs [NOT A SOLUTION]
+
+Rendering Professionals cringe at the thought of un-indexed meshes and paying 2-3x more bandwidth for the same mesh, effectively rendering the post and pre vertex transform caches useless. We cringe especially when we think about skinned meshes which really benefit from not running the vertex shader 3 times per every triangle.
+
+Triangle borders a waste of texture space, which with fixed asset texture sizes, translates into less detail and resolution.
+
+# The Lighting Seams
+
 # The Takeaway
 
 **The only Object Space Method is Dot3 Object Space Normal Mapping! The rest are Tangent Space!**
