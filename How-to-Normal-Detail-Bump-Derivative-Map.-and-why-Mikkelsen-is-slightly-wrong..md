@@ -42,6 +42,9 @@ Naturally we see that the coordinate `(0,0,1)` will _select_ the last column of 
 
 **Bonus:** Due to having an orthonormal basis we can transform Xspace vectors into tangent space by simply using the transpose matrix (tangent bases in rows).
 
+**THE IMPORTANT PART:** The choice of tangent and bitangent is **not** arbitrary, these Xspace vectors have to actually be aligned with the (1,0) and the (0,1) direction in your texture coordinates in the surface!
+Otherwise the normals in the normal map (not the normal map itself) would be "arbitrarily" rotated and you'd see roof shingles lit from the wrong side.
+
 Now what differs between these normal mapping techniques is:
 * How that tangentSpace to XSpace transform is expressed (sometimes the matrix multiply gets optimized out)
 * How the perturbedNormal is obtained
@@ -169,18 +172,21 @@ But overall this technique is not wrong in itself.
 ## The Small and the Bad
 
 I've been working on a proof for a theorem that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
-* The UV space for texturing and normal mapping is the same
-* The vertices are shared
+* The vertex normals are smoothed and not orthogonal to triangle edges (not the same as shared/indexed vertices)
+* Tangent vectors are not identical at the triangle edges (could be on a smooth cylinder approximation)
+* You can't change the UV Mapping to separate and shear the triangles to obtain better tangents
 
-Obviously this problem is not applicable to flat shaded triangles (normals actually colinear with physical triangle plane normal).
+(you can have unique vertices with different tangent spaces, but the fact that you have a smooth group matters)
 
-If this theorem is true, we have two implications.
+Obviously this problem is not applicable to flat shaded triangles where the normals are actually colinear with physical triangle plane normal and orthogonal to all triangle edges.
+
+If this theorem is true, we have two very nasty implications.
 
 ### Calculating the Bitangent in Pixel Shader is necessary, not optional [Small]
 
 The optimization to avoid the interpolator is actually necessary, as the interpolated bitangent from vertex bitangents will not be able to stay orthogonal to either the tangent or the normal!
 
-### Actually using the Interpolated Tangent is sketchy at best and useless at worst [Ugly]
+### Actually using the Interpolated Tangent is sketchy at best and useless at worst [Bad]
 
 In order for tangent space normal mapping to make sense, we need to ensure that the interpolated tangent vector is orthogonal to the interpolated normal vector.
 So what the renderer (output shader) and the sampler (baker) are missing is to allow for a correction to the interpolated tangent vector in the pixel shader, before the bitangent calculation.
@@ -191,4 +197,37 @@ We could apply some other correction.
 
 Now this means that the bakers which implement normal map baking assuming mikkTSpace tangent spaces, would need that step applied too in reverse and you need to re-bake all your normal maps :duck: 
 
-## The Big and the (F)Ugly
+However mikkTSpace seems to split vertices depending on some angle threshold of difference between tangent vectors (I say seems because I have not had the time to read his thesis thoroughly or the entire source of mikktspace.c), however splitting vertices brings a whole set of problems the least of which are the bandwidth and cache penalties. These problems are exactly the reason why I advocate you throw Dot3 Tangent Space Normal Mapping to the dustbin of history and I'll get to them in a second.
+
+So essentially whether you split or share vertices, you're screwed either way.
+
+## The Big and the (F)Ugly [You can't get Tangent Space Normal Mapping to Work!]
+
+# The Takeaway
+
+**The only Object Space Method is Dot3 Object Space Normal Mapping! The rest are Tangent Space!**
+
+## What should I use?
+
+### DERIVATIVE MAPS: If you can afford to rebake your baked assets, or haven't ordered them yet
+
+* No Edge Tangent Space Lighting Seams (unlike Dot3 Tangent Space)
+* Same compressed texture cost as Dot3 Normal Maps
+* Derivative Maps compress better with DXT etc.
+* Don't have to calculate and pass per vertex tangent attribute (can be calculated implicitly)
+* Better deformation support than Dot3 Tangent Space
+* Precomputed derivatives means less pixel sampling compared to Bump Mapping
+* No blocky artefacts on magnification compared to Bump Mapping
+
+### BUMP MAPS: If you got bump-maps alongside tangent space normal maps for your assets
+
+* Next to ZERO Tangent Space Lighting Seams (unlike Dot3 TS)
+* Smaller memory size for the texture
+* Better deformation support than Dot3 Tangent Space (as good as derivative)
+* Don't have to calculate and pass per vertex tangent attribute (can be calculated implicitly)
+
+### OBJECT SPACE DOT3 NORMAL MAPS: For your non-animated non-skinned objects
+
+* No Tangent Space Lighting Seams AT ALL!
+* ABSOLUTELY NO tangent space calculation (explicit or implicit)
+* Most accurate perturbed normals
