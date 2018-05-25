@@ -171,14 +171,20 @@ But overall this technique is not wrong in itself.
 
 ## The Small and the Bad
 
-I've been working on a proof for a theorem that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
+I've been working on a proof for a theorem (extra at the bottom of the page) that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
 * The vertex normals are smoothed and not orthogonal to triangle edges (not the same as shared/indexed vertices)
-* Tangent vectors are not identical at the triangle edges (could be on a smooth cylinder approximation)
-* You can't change the UV Mapping to separate and shear the triangles to obtain better tangents
+* Tangent vectors are not identical at the triangle vertices (could be on a smooth cylinder approximation)
+* You can't change the UV Mapping to separate and shear the triangles to obtain better tangents (although whether you could, and how computationally complex that would be remains an open question)
 
 (you can have unique vertices with different tangent spaces, but the fact that you have a smooth group matters)
 
-Obviously this problem is not applicable to flat shaded triangles where the normals are actually colinear with physical triangle plane normal and orthogonal to all triangle edges.
+MikkTSpace seems to split vertices depending on some angle threshold of difference between tangent vectors (I say seems because I have not had the time to read his thesis thoroughly or the entire source of mikktspace.c), however splitting vertices brings a whole set of problems the least of which are the bandwidth and cache penalties. These problems are exactly the reason why I advocate you throw Dot3 Tangent Space Normal Mapping to the dustbin of history and I'll get to them in the last subsection.
+
+However the logical consequence of that theorem is that if you have smoothed triangle normals, **even with unique vertices separated in the UV map**, some UV mappings can produce smoothed triangle tangents which will not stay orthogonal to the smooth normals.
+
+So essentially whether you split or share vertices, smooth or facet, you're screwed either way.
+
+Obviously this problem is not applicable to flat shaded triangles where the vertex normals are actually colinear with the physical triangle plane normal AND orthogonal to all triangle edges.
 
 If this theorem is true, we have two very nasty implications.
 
@@ -196,10 +202,6 @@ tangent = tangent-normal*dot(normal,tangent);
 We could apply some other correction.
 
 Now this means that the bakers which implement normal map baking assuming mikkTSpace tangent spaces, would need that step applied too in reverse and you need to re-bake all your normal maps :duck: 
-
-However mikkTSpace seems to split vertices depending on some angle threshold of difference between tangent vectors (I say seems because I have not had the time to read his thesis thoroughly or the entire source of mikktspace.c), however splitting vertices brings a whole set of problems the least of which are the bandwidth and cache penalties. These problems are exactly the reason why I advocate you throw Dot3 Tangent Space Normal Mapping to the dustbin of history and I'll get to them in a second.
-
-So essentially whether you split or share vertices, you're screwed either way.
 
 ## The Big and the (F)Ugly [You can't get Tangent Space Normal Mapping to Work!]
 
