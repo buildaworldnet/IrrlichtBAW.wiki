@@ -165,9 +165,10 @@ But more on that later...
  
 However the previous sentence in that paragraph is 100% correct.
 > will keep the vertex normal and the vertex tangent normalized in the vertex shader.
+
 If the vertex shader output orientations (normal, tangent, light vector, half vector etc.) are not unit length then pixel shader interpolated inputs will be vastly off the supposed value, it will compute a wrong weighted average.
 
-But overall this technique is not wrong in itself.
+But overall this convention is not wrong in itself.
 
 ## The Small and the Bad
 
