@@ -58,12 +58,14 @@ Essentially a derivative of this heightfield is calculated at runtime from the b
 
 Note that recently usually people used `dFdx` and `dFdy` (`ddx` and `ddy` in HLSL) to get the differences between bump-map values in screen-space, but that was rather messy as the denominator would depend on the perspective stretching of the rasterized triangle and the difference would be "one-sided" and stay they same in a 2x2 pixel block. Some people fixed that last issue with using `ddx_fine` in HLSL 5.0, but most people (including Unreal Engine) just did "the right thing"(TM) and actually sampled the bump map 3 or more times per pixel to get the derivatives in texture space.
 
-You can actually convert a bump map to a (signed) tangent-space normal map fairly easily:
+You can actually convert a bump map to a (signed) tangent-space normal map designed for a plane fairly easily:
 ```glsl
 vec3 alongX = vec3(1,0,(bumpMap(u+1,v)-bumpMap(u,v))*bumpiness);
 vec3 alongY = vec3(0,1,(bumpMap(u,v+1)-bumpMap(u,v))*bumpiness);
 tangentSpaceSignedNormalMap(u,v) = normalize(cross(alongX,alongY));
 ```
+**Its a bit more complicated with atlases and unwrapped meshes to compensate for triangle borders and surface warping.**
+
 Going back the other way is more complicated, it requires solving a poisson equation (from gradient field to original function) or an inverse of the really large sparse matrix equivalent to the above "kernel", but it can be done.
 (I've done it once through an FFT and an iFFT with frequency space multiplication of the inverse of the kernel, the ringing was baaad)
 
@@ -138,6 +140,24 @@ These things also blend nicely thanks to the fact that derivation of a sum is di
 With enough precision (no clipping at 1.0) blending two resultant derivative maps is exactly the same as a derivative map made from two blended heightmaps.
 
 The only downside is, you need to know your maximum possible derivative magnitude ahead of time and scale the derivatives by that, and store that scaling factor too!
+
+# Why do I get Lighting Seams when using Tangent Space Normal Maps?
+
+Its actually due to discontinuities in your tangent space!
+
+These discontinuities result from the need for the vertex tangent to always stay orthogonal to the vertex normal and the vertex normal being discontinuous.
+
+And normal discontinuities are necessary for accurate low-poly models for sharp edges like walls, boxes, etc.
+
+The problem arises from texture filtering and the way the particular UV unwrapping is laid out, a shared triangle edge in an unwrapping straddles some pixels belonging to another triangle or the background, so when doing bilinear filtering its mixing in some values from the other triangle or background at the edges.
+
+**Example TBD - with an actual correct cage**
+
+The issue is that different tangent spaces provide different texture colours for the same normal, which gets averaged and then neither triangle gets the edge value right.
+
+The good news is that bump-mapping and derivative mapping does not exhibit these problems as the values stored and interpolated are the distance to the original high-poly sample surface and the difference in the neighbouring distances respectively, which are very very likely to be identical when moving over a shared triangle edge in the texture.
+
+A Tangent Space Dot3 Normal map has the underlying low-poly mesh tangent frame used in the reorientation of the sampled normal and production of the normal map pixel, which is what produces discontinuities in the texture and why sampling the wrong pixel matters.
 
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
@@ -218,7 +238,7 @@ However this does not solve the problem of lighting seams, and could in-fact mak
 
 Adding triangle borders is essentially adding Option 3 on top of option 1.
 
-### OPTION 2: Separate Vertices and Faceted Triangles [NOT A SOLUTION]
+### OPTION 2: Either Facet or Smooth Everything
 
 Having smooth vertex normals on surfaces which are supposed to be smooth is necessary and very useful because as we zoom out and away from the mesh the normal/bump/derivative map will tend towards identity (no perturbation) thanks to texture filtering.
 
@@ -228,7 +248,10 @@ The following are not arguments and solutions to this problem:
 * Simply drawing a smooth mesh without normal maps at a certain distance (abrupt change in lighting)
 * Custom Mip Map Generation algorithm (mip map size decreases at a certain point its impossible to compensate for the would-be triangle curvature as bilinear!=phong interpolation).
 
-### OPTION 3: Smoothing Vertex Normals but separate Tangents or UVs [EXPENSIVE SOLUTION]
+You also can't smooth everything for the same reason, as a nicely normalmapped cube will turn into a mess at a distance if it is smoothed.
+You will also have problems if you smooth everything because you are guaranteed a non orthogonal tangent without pixel-shader correction or implicit generation.
+
+### OPTION 3: Smoothing Vertex Normals but separate Tangents or UVs
 
 Rendering Professionals cringe at the thought of un-indexed meshes and paying 2-3x more bandwidth for the same mesh, effectively rendering the post and pre vertex transform caches useless.
 
