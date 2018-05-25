@@ -50,6 +50,7 @@
 - GLSync Fences for asynchronous GPU<=>RAM data transfers and omission of mesh rendering when data not ready
 - Fast Hash algorithm for high throughtput non-secure non-cryptographic hashing (xxHash256)
 - Splines for 3D path interpolation
+- No Incorrect Tangent Space Mesh Calculation, implicit tangent spaces in pixel shaders!
 - Ability to attach a 3D Texture to an FBO in layered mode
 - MSAA Renderbuffers
 - ARB_texture_barrier support
