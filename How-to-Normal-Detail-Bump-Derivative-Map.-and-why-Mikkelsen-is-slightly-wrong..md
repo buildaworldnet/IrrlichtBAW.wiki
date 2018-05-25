@@ -265,6 +265,14 @@ The reason is that at minification levels the triangle borders in each mip-map l
 
 Also a 1 pixel border in mipmap level 4 is a 16 pixel border in the base mip map level 0, so really the border would have to be as large as the triangle itself for this whole thing to work.
 
+# Pixel Shader Derivative-based Tangent Space Calculation
+
+If calculating the tangent vector per-vertex is flawed and needs a per-pixel correction, or a splitting of merged vertices, if we could do the whole thing in the pixel shader, why shouldn't we?
+
+## The Derivative Functions
+## Derivatives can be used to calculate the normal
+## Some Linear Algebra to get our Tangent and Bitangent aligned with the texture
+## How to make it work with smooth normals!
 
 # The Takeaway
 
