@@ -1,5 +1,51 @@
 # What do these names mean?
 
+They are all techniques to perturb the pixel's Normal vector resulting from your surface parametrization, which in the simplest case would just be the perpendicular to the triangle being rasterized. But usually this would be the interpolated smooth normal from the normals specified at vertices.
+
+Here is a useful illustration of interpolated normals from Scratchapixel
+![Scratch a Pixel Interpolated normals](https://www.scratchapixel.com/images/upload/shading-intro/shad-face-normals2.png?)
+More info at: https://www.scratchapixel.com/lessons/3d-basic-rendering/introduction-to-shading/shading-normals
+
+Now the techniques in the title of this wiki page deal with perturbing that smooth normal (without adding more geometry) to simulate far more geometric detail than possible with triangles. Some of the reasons why its not possible with triangles are:
+* Performance degradation (Millions of Triangles needed, most triangles smaller than 2x2 pixels pay full cost for shading)
+* Normal precision issues (Float32 limitations on how small triangles can be)
+* Aliasing (small triangles cause subpixel errors)
+
+The main aim of these techniques is to affect the lighting, not the geometry of the surface. In fact, if your scene has no dynamic lighting you won't see normal perturbation at all.
+
+All of these methods work on the assumption that the surface is almost flat (so the parallax effect is negligible), and that the normal deviation is produced due to very small facets.
+Good surfaces for this sort of approximation are; woven fabrics, tiles with grout, small wrinkles in leather and skin, grooves and patterns on furniture.
+The definition of "almost flat" depends on the distance from which the object will be viewed, at far away distances, you may get away with bump mapping instead of parallax mapping for a wall.
+
+I assume you are familiar with the terms: **Surface Normal, Vertex Attribute Interpolation, View Space, World Space, Object/Model Space.**
+
+## The Theory Behind Them All
+
+At your point that you wish to perturb, you have a Tangent Space, a coordinate system with an orthonormal basis, tangent to your surface as the name implies.
+![A Tangent Plane](https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Image_Tangent-plane.svg/2000px-Image_Tangent-plane.svg.png)
+
+The overwhelming convention is to say that the surface normal is the local Z+ axis.
+The remaining two basis vectors for the local X and Y are called tangent and bitangent (sometimes called cotangent), which should really be orthonormal to each other and the normal (which often are not due to bad algorithms in bakers and engines which calculate these on meshes).
+
+**This tangent space basis MUST be orthonormal for classical normal-mapping shaders which transform the light into tangent space!!!**
+
+_Otherwise the value of the normal and light-vector dot product will change anisotropically._
+
+
+Now if the unperturbed surface normal is (0,0,1) locally, we can define an inverse transform of any perturbed normal to an `Xspace` where the X can be View,World or Object space:
+```glsl
+vec3 perturbedInXSpaceCoords = mat3(tangentInXSpaceCoord,bitangentInXSpaceCoord,normalInXSpaceCoord)*locallyPerturbedNormal;
+```
+**Note:** By default GLSL matrix constructor takes columns.
+
+Naturally we see that the coordinate `(0,0,1)` will _select_ the last column of the matrix.
+
+**Bonus:** Due to having an orthonormal basis we can transform Xspace vectors into tangent space by simply using the transpose matrix (tangent bases in rows).
+
+Now what differs between these normal mapping techniques is:
+* How that tangentSpace to XSpace transform is expressed (sometimes the matrix multiply gets optimized out)
+* How the perturbedNormal is obtained
+
 ## Bump Mapping
 ![Middle image is the bump map.](https://upload.wikimedia.org/wikipedia/commons/0/0a/Bump-map-demo-full.png)
 
@@ -7,16 +53,18 @@ In this image from wikipedia, the bump map is the middle one, it could essential
 
 Essentially a derivative of this heightfield is calculated at runtime from the bump map using pixel differences. The theory behind it is identical to **Dot3 Normal Mapping** and **Derivative Mapping** although in the presence of shared vertices and mipmapping the results are VASTLY different.
 
+Note that recently usually people used `dFdx` and `dFdy` (`ddx` and `ddy` in HLSL) to get the differences between bump-map values in screen-space, but that was rather messy as the denominator would depend on the perspective stretching of the rasterized triangle and the difference would be "one-sided" and stay they same in a 2x2 pixel block. Some people fixed that last issue with using `ddx_fine` in HLSL 5.0, but most people (including Unreal Engine) just did "the right thing"(TM) and actually sampled the bump map 3 or more times per pixel to get the derivatives in texture space.
+
 You can actually convert a bump map to a (signed) tangent-space normal map fairly easily:
 ```glsl
 vec3 alongX = vec3(1,0,(bumpMap(u+1,v)-bumpMap(u,v))*bumpiness);
 vec3 alongY = vec3(0,1,(bumpMap(u,v+1)-bumpMap(u,v))*bumpiness);
 tangentSpaceSignedNormalMap(u,v) = normalize(cross(alongX,alongY));
 ```
-Going back the other way is more complicated, it requires solving a poisson equations (from gradient field to original function) or an inverse of the really large sparse matrix equivalent to the above "kernel", but it can be done.
+Going back the other way is more complicated, it requires solving a poisson equation (from gradient field to original function) or an inverse of the really large sparse matrix equivalent to the above "kernel", but it can be done.
 (I've done it once through an FFT and an iFFT with frequency space multiplication of the inverse of the kernel, the ringing was baaad)
 
-Greatest advantage of this method is ability to mix bump maps intuitively.
+Greatest advantage of the bump map method is ability to mix bump maps intuitively.
 
 ## Normal (Dot3) Mapping
 
@@ -70,22 +118,23 @@ So I guess because I'm too lazy to layout the math for rotating the normals when
 https://colinbarrebrisebois.com/2012/07/17/blending-normal-maps/#more-443
 
 ## Derivative Maps
+![A derivative map from John Wigham's blog](https://4.bp.blogspot.com/-VzkkbwTSheQ/VPuCZRRYJXI/AAAAAAAAB9I/hvBYiekeCkE/s1600/DerivativeMap.jpg)
 
-Its hard to tell apart a Z-dropped compressed tangent space normal map from a derivative map.
+Its hard to tell apart a Z-dropped compressed tangent space normal map from a derivative map, you may even be fooled that they are interchangeable (and they're not).
 
 Don't get fooled by the marketing hype, its just plain old Bump Maps with the differencing operator precomputed (so only the Z component of `alongX` and `alongY` gets stored).
 They have been invented before and have gone out of fashion some time ago, only to reappear again.
 
-I initially thought it was just a shader optimization, but I was made aware by one blog post that the bilinear filtering leads to problems in the differencing operator.
+I initially thought it was just a bump map shader optimization, but I was made aware by one blog post that the bilinear filtering leads to problems in the differencing operator applied to a bump-map.
 > The main problem is that the height texture is using bilinear filtering, so the gradient between any two texels is constant. This causes large blocks to become very obvious when up close.
 Obviously linear interpolation (sawtooth hat function) is a C0 function, which can only be differentiated once (except at bends), so our derivative of the linearly interpolated bump map will be rather discontinuous.
 
-Derivative Maps store the gradient already, and thats being interpolated giving us a C0 approximation to the derivatives, which solves a large headache.
+Derivative Maps store the gradient already, and that is being interpolated giving us a C0 approximation to the derivatives, which solves a large blocky headache up close.
 
 These things also blend nicely thanks to the fact that derivation of a sum is distributive!
 With enough precision (no clipping at 1.0) blending two resultant derivative maps is exactly the same as a derivative map made from two blended heightmaps.
 
-The only downside is, you need to know your maximum possible derivative size ahead of time and scale the derivatives by that, and store that scaling factor too!
+The only downside is, you need to know your maximum possible derivative magnitude ahead of time and scale the derivatives by that, and store that scaling factor too!
 
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
