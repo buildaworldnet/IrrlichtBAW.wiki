@@ -206,22 +206,42 @@ Now this means that the bakers which implement normal map baking assuming mikkTS
 
 ## The Big and the (F)Ugly [You can't get Tangent Space Normal Mapping to Work!]
 
-Both of these non-working solutions have further implications for tangent space normal mapping lighting seams, which are a separate problem arising from vertex sharing, UV unwrapping and bilinear filtering.
+All 3 of the available options to "solve" the problems of tangent space normal mapping, each of them while solving one problem makes another worse, even when some applied together with others.
 
-### Separate Vertices and Faceted Triangles [NOT A SOLUTION]
+### OPTION 1: Calculate Implicit Tangent Space With Pixel Shader
+
+We can calculate (next section) per pixel tangent frames with the derivative instructions, and these frames will always be orthonormal.
+
+The baker would of course need to perform this transformation per-pixel of the normal map, in reverse using the low-poly mesh when transforming the sampled normals of the high-poly mesh.
+
+However this does not solve the problem of lighting seams, and could in-fact make them worse as this method doesn't even allow you to share the tangent vector between vertices to ensure continuity.
+
+Adding triangle borders is essentially adding Option 3 on top of option 1.
+
+### OPTION 2: Separate Vertices and Faceted Triangles [NOT A SOLUTION]
 
 Having smooth vertex normals on surfaces which are supposed to be smooth is necessary and very useful because as we zoom out and away from the mesh the normal/bump/derivative map will tend towards identity (no perturbation) thanks to texture filtering.
-If the underlying triangle faces are faceted then we are presented with the problem of huge change (degradation) in lighting quality especially on things that are supposed to be smooth (trees, statues, characters). The following are not arguments and solutions to this problem:
-*Simply drawing a smooth mesh without normal maps at a certain distance (abrupt change in lighting)
-*Custom Mip Map Generation algorithm (mip map size decreases at a certain point its impossible to compensate for the would-be triangle curvature as bilinear!=phong interpolation).
 
-### Smoothing Vertex Normals but separate Tangents or UVs [NOT A SOLUTION]
+If the underlying triangle faces are faceted then we are presented with the problem of huge change (degradation) in lighting quality especially on things that are supposed to be smooth (trees, statues, characters). 
 
-Rendering Professionals cringe at the thought of un-indexed meshes and paying 2-3x more bandwidth for the same mesh, effectively rendering the post and pre vertex transform caches useless. We cringe especially when we think about skinned meshes which really benefit from not running the vertex shader 3 times per every triangle.
+The following are not arguments and solutions to this problem:
+* Simply drawing a smooth mesh without normal maps at a certain distance (abrupt change in lighting)
+* Custom Mip Map Generation algorithm (mip map size decreases at a certain point its impossible to compensate for the would-be triangle curvature as bilinear!=phong interpolation).
+
+### OPTION 3: Smoothing Vertex Normals but separate Tangents or UVs [EXPENSIVE SOLUTION]
+
+Rendering Professionals cringe at the thought of un-indexed meshes and paying 2-3x more bandwidth for the same mesh, effectively rendering the post and pre vertex transform caches useless.
+
+We cringe especially when we think about skinned meshes which really benefit from not running the vertex shader 3 times per every triangle.
 
 Triangle borders a waste of texture space, which with fixed asset texture sizes, translates into less detail and resolution.
 
-# The Lighting Seams
+Also triangle borders will not work 100% with mipmapping and trilinear filtering, as anyone who has tried atlasing will attest (the reason why minecraft is pixelated :-1: isn't art-style, its hardware limitations).
+
+The reason is that at minification levels the triangle borders in each mip-map level would have to be 1 pixel wide to prevent leaking from the outside, this is impossible with a full mip-chain as the top mipmap level would have to be larger than 1x1. 
+
+Also a 1 pixel border in mipmap level 4 is a 16 pixel border in the base mip map level 0, so really the border would have to be as large as the triangle itself for this whole thing to work.
+
 
 # The Takeaway
 
@@ -251,3 +271,17 @@ Triangle borders a waste of texture space, which with fixed asset texture sizes,
 * No Tangent Space Lighting Seams AT ALL!
 * ABSOLUTELY NO tangent space calculation (explicit or implicit)
 * Most accurate perturbed normals
+
+# Proof of the Smooth Tangent Non-Orthogonality
+
+What is being proven
+
+![Theorem](https://latex.codecogs.com/gif.download?%5Cdpi%7B200%7D%20%5Ctiny%20%28%5Cexists%20%5C%2C%20%28%5Cmathbf%7BN%7D_1%2C%5Cmathbf%7BT%7D_1%29%20%2C%20%28%5Cmathbf%7BN%7D_2%2C%5Cmathbf%7BT%7D_2%29%20%2C%20%28%5Cmathbf%7BN%7D_3%2C%5Cmathbf%7BT%7D_3%29%20%5Cin%20%5C%7B%28%5Cmathbf%7BN%7D%2C%5Cmathbf%7BT%7D%29%20%5Cin%20%5Cmathbb%7BR%7D%5E%7B3%20%5Ctimes%202%7D%20%3A%20%7C%5Cmathbf%7BN%7D%7C%20%3D%20%7C%5Cmathbf%7BT%7D%7C%20%3D%201%20%5Cwedge%20%5Cmathbf%7BN%7D%20%5Ccdot%20%5Cmathbf%7BT%7D%20%3D%200%20%29%5C%7D%20%29%20%28%5Cexists%20%5C%2C%20c_1%2Cc_2%20%5Cin%20%5B0%2C1%5D%20%29%20%28%5Cmathbf%7B%5Cwidetilde%7BN%7D%7D%20%5Ccdot%20%5Cmathbf%7B%5Cwidetilde%7BT%7D%7D%20%5Cneq%200%29)
+
+TBD.
+
+We actually simplify the proof and show that this can happen on a triangle edge rather than some point on the triangle surface.
+
+Essential part of the proof is that for each vertex pair making up a triangle edge, the angles between the permutations of vertex normal and vertex tangents have to add up to 360 degrees (180 for the opposing vertex normal/tangent pairs, as the normal and tangent for the same vertex always has an angle of 90).
+
+This condition is violated by quite a few examples of **single triangles** violating that property with valid normal, tangent and UV vertex values.
