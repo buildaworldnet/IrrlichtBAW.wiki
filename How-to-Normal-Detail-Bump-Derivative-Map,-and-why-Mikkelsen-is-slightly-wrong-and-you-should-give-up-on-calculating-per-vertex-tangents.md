@@ -15,7 +15,7 @@ The main aim of these techniques is to affect the lighting, not the geometry of 
 
 All of these methods work on the assumption that the surface is almost flat (so the parallax effect is negligible), and that the normal deviation is produced due to very small facets.
 Good surfaces for this sort of approximation are; woven fabrics, tiles with grout, small wrinkles in leather and skin, grooves and patterns on furniture.
-The definition of "almost flat" depends on the distance from which the object will be viewed, at far away distances, you may get away with bump mapping instead of parallax mapping for a wall.
+The definition of "almost flat" depends on the distance from which the object will be viewed. For example, at far away distances, you may get away with bump mapping instead of parallax mapping for a wall.
 
 I assume you are familiar with the terms: **Surface Normal, Vertex Attribute Interpolation, View Space, World Space, Object/Model Space.**
 
