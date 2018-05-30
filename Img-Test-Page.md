@@ -1,1 +1,1 @@
-![XXX](https://github.com/buildaworldnet/IrrlichtBAW/blob/master/site_media/wiki/normals/flatTangentProblem.svg)
+![XXX](../blob/master/site_media/wiki/normals/flatTangentProblem.svg)
