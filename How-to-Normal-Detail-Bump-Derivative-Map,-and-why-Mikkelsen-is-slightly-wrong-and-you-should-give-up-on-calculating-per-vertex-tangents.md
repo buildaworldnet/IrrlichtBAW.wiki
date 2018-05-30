@@ -86,7 +86,11 @@ In this image from wikipedia, the normal map is the middle one. It encodes the a
 
 The way it works is you provide it with a tangent space (more on that later), which is a kind-of coordinate system aligned to the surface of your triangle. I say kind-of because it deals only with the rotation/orientation, not with translation or scaling.
 
-The way you get a view-space normal is by applying 3x3 matrices `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat*normalMapValue` , for world-space and object-space hack off 1 and 2 transforms off the front respectively.
+The way you get a view-space normal is by applying 3x3 matrices 
+
+`ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat*normalMapValue`
+
+for world-space and object-space hack off 1 and 2 transforms off the front respectively.
 
 The whole sequence of `ViewNormalMat*WorldNormalMat*LocalTangentSpaceNormalMat` (or whatever length daisy chains of transforms) can be precomputed into one matrix which nicely enough (in theory) has its columns correspond to the per-triangle (actually per-vertex) normal, tangent and bitangent.
 
