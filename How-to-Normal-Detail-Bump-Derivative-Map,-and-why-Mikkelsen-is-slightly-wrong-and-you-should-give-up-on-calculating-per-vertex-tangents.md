@@ -278,7 +278,7 @@ The reason is that at minification levels the triangle borders in each mip-map l
 
 Also a 1 pixel border in mipmap level 4 is a 16 pixel border in the base mip map level 0, so really the border would have to be as large as the triangle itself for this whole thing to work.
 
-# Pixel Shader Derivative-based Tangent Space Calculation
+# Pixel Shader Derivative-based Tangent Space Calculation (TBD!!!)
 
 If calculating the tangent vector per-vertex is flawed and needs a per-pixel correction, or a splitting of merged vertices, if we could do the whole thing in the pixel shader, why shouldn't we?
 
@@ -359,6 +359,40 @@ As previously noted the interpolated normal and tangent need to stay orthogonal 
 Before we tackle the entire triangle, including the interior, let us consider this constraint along triangle edges.
 
 Let's consider the edge from `v1` to `v2` where logically `c_3 = 0`.
+
+![Tangents are constrained on edges](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/v1v2EdgeConstraint.gif)
+
+The computation of constraints resulting from the condition on edges `v2<->v3` and `v3<->v1` are left as an exercise to the reader.
+
+After considering all 3 edges we have
+![All edge constraints](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/AllEdgeConstraints.gif)
+
+We can rename and drop the suffices from our suffixed `x,y,z` as they are unique
+![Tangents are constrained on edges](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/SufficesDropped.gif)
+
+## Orthogonality is Required in The Interior
+
+We can actually recognise the tangent interpolation for what it is, matrix multiplication with the vector of barycentrics where each matrix column is a subsequent vertex tangent.
+![Tangent Interpolation Matrix](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/interpolationMatrix.gif)
+
+Now we can finally express what our condition of orthogonality over the interior of the triangle means.
+![Orthogonal Interior](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/orthogonalInterior.gif)
+
+However there's not much we can do with that.
+
+## Final Constraint
+
+There's one final constraint to mention, the interpolated tangent cannot be 0 for any valid choice of barycentric coords.
+
+This leads to the question "whats the nullspace of `M`" ?
+
+By doing a simple triple product of the per-vertex tangents we see that the matrix has a determinant of 0.
+
+A subspace of this nullspace actually lies along the line from (z,x,y) to the origin (trivial).
+
+Finally if we pick point with barycentric coordinate c = (z,x,y)*1.0/(x+y+z) the tangent interpolation fails.
+
+Hence if x>0 then either y<0 or z<0.
 
 
 **Sidenote1:** _If we required for vertex tangents to be compressible (assume length 1) then the choice of tangents would be severly limited, also constraining the choice of the triangle orientation and aspect ratio in UV-space. In our example triangle's case there would be either 2 or 4 orientations._
