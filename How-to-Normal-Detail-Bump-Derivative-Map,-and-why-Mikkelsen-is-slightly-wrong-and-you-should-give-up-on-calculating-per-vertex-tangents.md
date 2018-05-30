@@ -159,7 +159,7 @@ And normal discontinuities are necessary for accurate low-poly models for sharp 
 
 The problem arises from texture filtering and the way the particular UV unwrapping is laid out, a shared triangle edge in an unwrapping straddles some pixels belonging to another triangle or the background, so when doing bilinear filtering its mixing in some values from the other triangle or background at the edges.
 
-![Example of messed up tangent space texture](http://raw.githubusercontent.com/buildaworldnet/IrrlichtBAW/master/site_media/wiki/normals/flatTangentProblem.svg?sanitize=true)
+![Example of messed up tangent space texture](./tree/master/site_media/wiki/normals/flatTangentProblem.svg)
 
 _An Example I drew, a flat (non-smooth) normal corner is used together with a tangent space normal map to approximate a bevel present in the high-poly geometry._
 
