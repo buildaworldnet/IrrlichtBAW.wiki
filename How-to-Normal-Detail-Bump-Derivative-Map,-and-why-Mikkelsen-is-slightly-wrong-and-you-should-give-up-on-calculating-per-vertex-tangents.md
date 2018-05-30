@@ -43,11 +43,15 @@ Naturally we see that the coordinate `(0,0,1)` will _select_ the last column of 
 **Bonus:** Due to having an orthonormal basis we can transform Xspace vectors into tangent space by simply using the transpose matrix (tangent bases in rows).
 
 **THE IMPORTANT PART:** The choice of tangent and bitangent is **not** arbitrary, these Xspace vectors have to actually be aligned with the (1,0) and the (0,1) direction in your texture coordinates in the surface!
-Otherwise the normals in the normal map (not the normal map itself) would be "arbitrarily" rotated and you'd see roof shingles lit from the wrong side.
+Otherwise the normals in the normal map (not the normal map itself) would be "arbitrarily" rotated and you'd see things like roof shingles lit from the wrong side.
 
 Now what differs between these normal mapping techniques is:
 * How that tangentSpace to XSpace transform is expressed (sometimes the matrix multiply gets optimized out)
 * How the perturbedNormal is obtained
+* How mipmapping and interpolation influences the results
+
+The last point is actually interesting because all of the methods store exactly the same amount of information, and can be converted between each other losslessly given enough storage precision, and in cases involving Dot3 Tangent Space Normalmapping, a consistent choice of tangent space. 
+The only thing that changes is the interpolated values resulting from texture filtering.
 
 ## Bump Mapping
 ![Middle image is the bump map.](https://upload.wikimedia.org/wikipedia/commons/0/0a/Bump-map-demo-full.png)
