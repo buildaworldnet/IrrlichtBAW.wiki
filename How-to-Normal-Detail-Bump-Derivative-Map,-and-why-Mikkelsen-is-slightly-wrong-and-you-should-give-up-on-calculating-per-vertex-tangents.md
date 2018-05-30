@@ -64,8 +64,8 @@ Note that recently usually people used `dFdx` and `dFdy` (`ddx` and `ddy` in HLS
 
 You can actually convert a bump map to a (signed) tangent-space normal map designed for a plane fairly easily:
 ```glsl
-vec3 alongX = vec3(1,0,(bumpMap(u+1,v)-bumpMap(u,v))*bumpiness);
-vec3 alongY = vec3(0,1,(bumpMap(u,v+1)-bumpMap(u,v))*bumpiness);
+vec3 alongX = vec3(1,0,(bumpMap(u+texStride,v)-bumpMap(u,v))*bumpiness/texStride);
+vec3 alongY = vec3(0,1,(bumpMap(u,v+texStride)-bumpMap(u,v))*bumpiness/texStride);
 tangentSpaceSignedNormalMap(u,v) = normalize(cross(alongX,alongY));
 ```
 **Its a bit more complicated with atlases and unwrapped meshes to compensate for triangle borders and surface warping.**
@@ -155,18 +155,23 @@ And normal discontinuities are necessary for accurate low-poly models for sharp 
 
 The problem arises from texture filtering and the way the particular UV unwrapping is laid out, a shared triangle edge in an unwrapping straddles some pixels belonging to another triangle or the background, so when doing bilinear filtering its mixing in some values from the other triangle or background at the edges.
 
-**Example TBD - with an actual correct cage**
+![Example of messed up tangent space texture](https://raw.githubusercontent.com/buildaworldnet/IrrlichtBAW/master/site_media/wiki/normals/flatTangentProblem.svg)
+_An Example I drew, a flat (non-smooth) normal corner is used together with a tangent space normal map to approximate a bevel present in the high-poly geometry.
+
+Try to figure out what the corner perturbed normal value resulting from sampling the tangent space normal map texture will be!_
 
 The issue is that different tangent spaces provide different texture colours for the same normal, which gets averaged and then neither triangle gets the edge value right.
 
-The good news is that bump-mapping and derivative mapping does not exhibit these problems as the values stored and interpolated are the distance to the original high-poly sample surface and the difference in the neighbouring distances respectively, which are very very likely to be identical when moving over a shared triangle edge in the texture.
+The good news is that bump-mapping and derivative mapping does not exhibit these problems as the values stored and interpolated are the distance to the original high-poly sample surface and the difference in the neighbouring distances respectively. These distances are very, very likely to be identical when moving over a shared triangle edge in the texture.
 
-A Tangent Space Dot3 Normal map has the underlying low-poly mesh tangent frame used in the reorientation of the sampled normal and production of the normal map pixel, which is what produces discontinuities in the texture and why sampling the wrong pixel matters.
+A Tangent Space Dot3 Normal map uses the underlying low-poly mesh tangent frame in the reorientation of the sampled normal and production of the normal map pixel, which is what produces discontinuities in the texture and why sampling the wrong pixel matters.
+
+If you do some more thinking (or keep on reading) you will see that a triangle border of 1 or even 16 pixels won't actually solve the problem (due to mipmapping and anisotropic filtering).
 
 # What's wrong with Mikkelsen's (or Blender's) explanations?
 
 ## The Tiny and Good
-Essentially fearmongering, with regards to whether you do calculate your tangent space with normalized (made into unit length) normal and tangent.
+Essentially fear-mongering, with regards to whether you do calculate your tangent space with normalized (made into unit length) normal and tangent.
 https://wiki.blender.org/index.php/Dev:Shading/Tangent_Space_Normal_Maps
 
 > However, in the pixel shader the "unnormalized" and interpolated vertex normal and tangent are used to decode the tangent space normal. The bitangent is constructed here to avoid the use of an additional interpolater and again is NOT normalized. 
@@ -194,24 +199,25 @@ If the vertex shader output orientations (normal, tangent, light vector, half ve
 
 But overall this convention is not wrong in itself.
 
-## The Small and the Bad
+However none of this matters much as the idea of per-vertex tangent vectors falls apart with some common smoothed normal geometry.
 
-I've been working on a proof for a theorem (extra at the bottom of the page) that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
-* The vertex normals are smoothed and not orthogonal to triangle edges (not the same as shared/indexed vertices)
-* Tangent vectors are not identical at the triangle vertices (could be on a smooth cylinder approximation)
-* You can't change the UV Mapping to separate and shear the triangles to obtain better tangents (although whether you could, and how computationally complex that would be remains an open question)
+## The Bad Small and the Huge Ugly
 
-(you can have unique vertices with different tangent spaces, but the fact that you have a smooth group matters)
+I've proven that 3 sets of 2 perpendicular vectors defined at vertices interpolated barycentric-ally across a triangle will fail to stay orthogonal to each other under some corner case conditions:
+* The vertex normals are smoothed and not orthogonal to triangle edges (this is not the same as shared/indexed vertices)
+* Tangent vectors are not identical at the triangle vertices (smooth cylinder approximation actually works)
+
+You can have unique vertices with different tangent spaces, but the fact that you have a smooth group matters - same normal at the same position.
 
 MikkTSpace seems to split vertices depending on some angle threshold of difference between tangent vectors (I say seems because I have not had the time to read his thesis thoroughly or the entire source of mikktspace.c), however splitting vertices brings a whole set of problems the least of which are the bandwidth and cache penalties. These problems are exactly the reason why I advocate you throw Dot3 Tangent Space Normal Mapping to the dustbin of history and I'll get to them in the last subsection.
 
-However the logical consequence of that theorem is that if you have smoothed triangle normals, **even with unique vertices separated in the UV map**, some UV mappings can produce smoothed triangle tangents which will not stay orthogonal to the smooth normals.
+Actually what mikkTSpace does is irrelevant, as I will prove that for certain geometry no per-vertex tangent precomputation algorithm can exist that will produce interpolated tangents which will stay orthogonal to interpolated normals.
 
 So essentially whether you split or share vertices, smooth or facet, you're screwed either way.
 
 Obviously this problem is not applicable to flat shaded triangles where the vertex normals are actually colinear with the physical triangle plane normal AND orthogonal to all triangle edges.
 
-If this theorem is true, we have two very nasty implications.
+If you take the proof a little further you could most probably prove that you cannot avoid a faulty (either of length 0 or non-orthogonal to the interpolated normal) interpolated tangent on a surface of an ico-sphere.
 
 ### Calculating the Bitangent in Pixel Shader is necessary, not optional [Small]
 
