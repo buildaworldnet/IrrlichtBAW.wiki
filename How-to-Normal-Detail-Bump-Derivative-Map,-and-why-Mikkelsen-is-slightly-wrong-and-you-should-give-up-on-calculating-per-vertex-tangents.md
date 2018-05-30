@@ -337,7 +337,7 @@ This is the most generalized way of putting it, leaving your UV unwrapping/mappi
 
 ## There exists a triangle
 
-By an educated guess I pick an example triangle for which I will show that there is no choice of tangents which makes the calculation easier.
+By an educated guess I pick an example triangle which makes my job easier.
 
 Let the vertex data be (in pseudo-code)
 ```c++
@@ -352,6 +352,14 @@ You could let the position equal the normal and take this triangle to be part of
 
 This choice of triangle normals makes the proof easier as we can already see that
 ![Tangents are constrained](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/constrainedTangents.gif)
+
+## Orthogonality is Required Along Edges
+
+As previously noted the interpolated normal and tangent need to stay orthogonal to each other.
+Before we tackle the entire triangle, including the interior, let us consider this constraint along triangle edges.
+
+Let's consider the edge from `v1` to `v2` where logically `c_3 = 0`.
+
 
 **Sidenote1:** _If we required for vertex tangents to be compressible (assume length 1) then the choice of tangents would be severly limited, also constraining the choice of the triangle orientation and aspect ratio in UV-space. In our example triangle's case there would be either 2 or 4 orientations._
 **Sidenote2:** _If you take the proof a little further you could most probably prove that you'd have to waste a lot of texture space (tangent constaints constrain uv coords too!) and tessellate heavily to avoid a faulty (either of length 0 or non-orthogonal to the interpolated normal) interpolated tangent on a surface of an ico-sphere._
