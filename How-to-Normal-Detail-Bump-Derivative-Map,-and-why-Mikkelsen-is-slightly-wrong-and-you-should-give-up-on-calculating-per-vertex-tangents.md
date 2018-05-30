@@ -239,7 +239,7 @@ We could apply some other correction.
 
 Now this means that the bakers which implement normal map baking assuming mikkTSpace tangent spaces, would need that step applied too in reverse and you need to re-bake all your normal maps :duck: 
 
-## The Big and the (F)Ugly [You can't get Tangent Space Normal Mapping to Work!]
+### You can't get Tangent Space Normal Mapping to Work! [Big and (F)Ugly]
 
 All 3 of the available options to "solve" the problems of tangent space normal mapping, each of them while solving one problem makes another worse, even when some applied together with others.
 
@@ -322,12 +322,15 @@ If calculating the tangent vector per-vertex is flawed and needs a per-pixel cor
 
 ## What is being proven
 
+
 ![(\exists \, \mathbf{N}_1, \mathbf{N}_2, \mathbf{N}_3 \in \mathbb{R}^3 \setminus \{(0,0,0)\} )(\forall \, \mathbf{T}_1, \mathbf{T}_2, \mathbf{T}_3 \in \{ \mathbb{R}^3 \setminus \{(0,0,0)\} : \mathbf{N}_i \cdot \mathbf{T}_i = 0 )\} ) (\exists \, c_1,c_2 \in [0,1] ) (\mathbf{\widetilde{N}} \cdot \mathbf{\widetilde{T}} \neq 0)](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/ExistsATriangleWithNoAlwaysValidTangents.gif)
 
 Where
+
 ![\mathbf{\widetilde{N}} = \Sigma c_i \mathbf{N}_i \: \wedge \: \mathbf{\widetilde{T}} = \Sigma c_i \mathbf{T}_i](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/interpolationDef.gif)
 
 And where `c` are barycentric coordinates, with a constraint
+
 ![\Sigma c_i = 1](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/barycentrics.gif)
 
 Essentially what this says is that there exists a triangle with valid (non zero length and orthogonal) vertex normals and for that triangle, any choice of valid vertex tangents will fail to keep interpolated normal and tangent orthogonal at one or more points.
