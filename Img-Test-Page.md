@@ -1,1 +1,0 @@
-![XXX](../blob/master/site_media/wiki/normals/flatTangentProblem.svg)
