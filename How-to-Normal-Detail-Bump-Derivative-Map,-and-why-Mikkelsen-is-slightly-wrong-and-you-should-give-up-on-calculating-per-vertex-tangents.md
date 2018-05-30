@@ -320,15 +320,34 @@ If calculating the tangent vector per-vertex is flawed and needs a per-pixel cor
 
 # Proof of the Smooth Tangent Non-Orthogonality
 
-What is being proven
+## What is being proven
 
-![(\exists \, (\mathbf{N}_1,\mathbf{T}_1) , (\mathbf{N}_2,\mathbf{T}_2) , (\mathbf{N}_3,\mathbf{T}_3) \in \{(\mathbf{N},\mathbf{T}) \in \mathbb{R}^{3 \times 2} : |\mathbf{N}| = |\mathbf{T}| = 1 \wedge \mathbf{N} \cdot \mathbf{T} = 0 )\} ) (\exists \, c_1,c_2 \in [0,1] ) (\mathbf{\widetilde{N}} \cdot \mathbf{\widetilde{T}} \neq 0)](https://latex.codecogs.com/gif.download?%5Cdpi%7B200%7D%20%5Ctiny%20%28%5Cexists%20%5C%2C%20%28%5Cmathbf%7BN%7D_1%2C%5Cmathbf%7BT%7D_1%29%20%2C%20%28%5Cmathbf%7BN%7D_2%2C%5Cmathbf%7BT%7D_2%29%20%2C%20%28%5Cmathbf%7BN%7D_3%2C%5Cmathbf%7BT%7D_3%29%20%5Cin%20%5C%7B%28%5Cmathbf%7BN%7D%2C%5Cmathbf%7BT%7D%29%20%5Cin%20%5Cmathbb%7BR%7D%5E%7B3%20%5Ctimes%202%7D%20%3A%20%7C%5Cmathbf%7BN%7D%7C%20%3D%20%7C%5Cmathbf%7BT%7D%7C%20%3D%201%20%5Cwedge%20%5Cmathbf%7BN%7D%20%5Ccdot%20%5Cmathbf%7BT%7D%20%3D%200%20%29%5C%7D%20%29%20%28%5Cexists%20%5C%2C%20c_1%2Cc_2%20%5Cin%20%5B0%2C1%5D%20%29%20%28%5Cmathbf%7B%5Cwidetilde%7BN%7D%7D%20%5Ccdot%20%5Cmathbf%7B%5Cwidetilde%7BT%7D%7D%20%5Cneq%200%29)
-<img src="https://latex.codecogs.com/gif.download?%5Cdpi%7B200%7D%20%5Ctiny%20%28%5Cexists%20%5C%2C%20%28%5Cmathbf%7BN%7D_1%2C%5Cmathbf%7BT%7D_1%29%20%2C%20%28%5Cmathbf%7BN%7D_2%2C%5Cmathbf%7BT%7D_2%29%20%2C%20%28%5Cmathbf%7BN%7D_3%2C%5Cmathbf%7BT%7D_3%29%20%5Cin%20%5C%7B%28%5Cmathbf%7BN%7D%2C%5Cmathbf%7BT%7D%29%20%5Cin%20%5Cmathbb%7BR%7D%5E%7B3%20%5Ctimes%202%7D%20%3A%20%7C%5Cmathbf%7BN%7D%7C%20%3D%20%7C%5Cmathbf%7BT%7D%7C%20%3D%201%20%5Cwedge%20%5Cmathbf%7BN%7D%20%5Ccdot%20%5Cmathbf%7BT%7D%20%3D%200%20%29%5C%7D%20%29%20%28%5Cexists%20%5C%2C%20c_1%2Cc_2%20%5Cin%20%5B0%2C1%5D%20%29%20%28%5Cmathbf%7B%5Cwidetilde%7BN%7D%7D%20%5Ccdot%20%5Cmathbf%7B%5Cwidetilde%7BT%7D%7D%20%5Cneq%200%29">
+![(\exists \, \mathbf{N}_1, \mathbf{N}_2, \mathbf{N}_3 \in \mathbb{R}^3 \setminus \{(0,0,0)\} )(\forall \, \mathbf{T}_1, \mathbf{T}_2, \mathbf{T}_3 \in \{ \mathbb{R}^3 \setminus \{(0,0,0)\} : \mathbf{N}_i \cdot \mathbf{T}_i = 0 )\} ) (\exists \, c_1,c_2 \in [0,1] ) (\mathbf{\widetilde{N}} \cdot \mathbf{\widetilde{T}} \neq 0)](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/ExistsATriangleWithNoAlwaysValidTangents.gif)
 
-TBD.
+Where
+![\mathbf{\widetilde{N}} = \Sigma c_i \mathbf{N}_i \: \wedge \: \mathbf{\widetilde{T}} = \Sigma c_i \mathbf{T}_i](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/interpolationDef.gif)
 
-We actually simplify the proof and show that this can happen on a triangle edge rather than some point on the triangle surface.
+And where `c` are barycentric coordinates, with a constraint
+![\Sigma c_i = 1](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/barycentrics.gif)
 
-Essential part of the proof is that for each vertex pair making up a triangle edge, the angles between the permutations of vertex normal and vertex tangents have to add up to 360 degrees (180 for the opposing vertex normal/tangent pairs, as the normal and tangent for the same vertex always has an angle of 90).
+Essentially what this says is that there exists a triangle with valid (non zero length and orthogonal) vertex normals and for that triangle, any choice of valid vertex tangents will fail to keep interpolated normal and tangent orthogonal at one or more points.
 
-This condition is violated by quite a few examples of **single triangles** violating that property with valid normal, tangent and UV vertex values.
+This is the most generalized way of putting it, leaving your UV unwrapping/mapping arbitrary and not placing any constraints on the length of the individual normals and tangents.
+
+## There exists a triangle
+
+By an educated guess I pick an example triangle for which I will show that there is no choice of tangents which makes the calculation easier.
+
+Let the vertex data be (in pseudo-code)
+```c++
+Vertex v1,v2,v3;
+v1.normal = (1,0,0); // N_1
+v2.normal = (0,1,0); // N_2
+v3.normal = (0,0,1); // N_3
+```
+We leave the choice of UV coordinates and position arbitrary.
+
+You could let the position equal the normal and take this triangle to be part of a octahedron approximation of a sphere (with smoothed normals), this is actually how you'd get to corollary that any smoothed-normal mesh approximation of a sphere with valid per-vertex tangents will have non-orthogonal normal-tangent interpolation singularities.
+
+This choice of triangle normals makes the proof easier as we can already see that
+![Tangents are constrained](https://github.com/buildaworldnet/IrrlichtBAW/raw/master/site_media/wiki/normals/constrainedTangents.gif)
