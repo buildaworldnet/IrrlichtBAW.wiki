@@ -42,3 +42,5 @@ The way we do it is simple, take the all the VK bindings of one type and generat
 Then we get the best of both worlds, as all bindings in the same set live within the same continuous range, so that one `vkBindDescriptorSet` call translates into one ARB_multi_bind call per resource type used in the set.
 
 And the Pipeline/Descriptor API can be consistent across IVideoDrivers.
+
+If the above approach is followed, then we can support Non-Dynamic UBOs and SSBOs as OpenGL is more relaxed and can potentially do both.
