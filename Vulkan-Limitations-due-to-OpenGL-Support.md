@@ -2,6 +2,10 @@
 1. No ability to use separate descriptor sets (disputed)
 2. Every UBo/SSBO is a Dynamic UBO/SSBO (for now)
 3. No texture/sampler separation, combined imageSamplers only
+4. Limit Active textures to 96
+5. Limit Active SSBOs to 24 (and 4 for dynamic)
+6. Limit Active Storage Images to 24
+7. Limit Active UBOs to 72 (and 8 for dynamic)
 
 # Justifications (1-3)
 Because the Vulkan spec gloriously doesn't keep separate binding points for different descriptor types (OpenGL opaque uniform types), normal good old working GLSL shaders will cease to work as every uniform needs its own unique (set,binding) tuple.
@@ -44,3 +48,15 @@ Then we get the best of both worlds, as all bindings in the same set live within
 And the Pipeline/Descriptor API can be consistent across IVideoDrivers.
 
 If the above approach is followed, then we can support Non-Dynamic UBOs and SSBOs as OpenGL is more relaxed and can potentially do both.
+
+# Justifications (4-7)
+
+While it would be nice to use [this](http://kylehalladay.com/blog/tutorial/vulkan/2018/02/05/Bind-Once-Uniform-Data-Vulkan.html) , its rather cumbersome and impractical anyway as no one using IrrBAW is likely to use it for multi-material multi-texture fragmented scenes (such as CAD or 3D Modelling software).
+
+We know that its practical for AMD and recent Nvidia cards, but we need to realize that this requires essentially GL_NV_bindless level capability.
+
+Secondly by maintaining our sights on ARM and Mobile Vulkan, we need to limit our maximum number of descriptor resources across all descriptor sets.
+
+IrrBAW will encourage and strive to put all possible per-pass and per-draw UBO and SSBO data in packed buffers with push_constant offsets.
+
+As for packing textures, we will work towards packing them in the same sized arrays or sparse texture arrays where possible.
