@@ -6,6 +6,7 @@
 5. Limit Active SSBOs to 24 (and 4 for dynamic)
 6. Limit Active Storage Images to 24
 7. Limit Active UBOs to 72 (and 8 for dynamic)
+8. Push Constants need to satisfy and explicitly declare the std140 packing rules
 
 # Justifications (1-3)
 Because the Vulkan spec gloriously doesn't keep separate binding points for different descriptor types (OpenGL opaque uniform types), normal good old working GLSL shaders will cease to work as every uniform needs its own unique (set,binding) tuple.
@@ -43,7 +44,7 @@ But we really want to use separate descriptor sets to save on binding costs, so 
 Then we take it a whole level up and transcribe the (set,binding,type) vulkan tuple into a (type,binding) in OpenGL.
 The way we do it is simple, take the all the VK bindings of one type and generate a new binding to be the count of all objects of the same type in the previous sets or the previous bindings of the same type.
 
-Then we get the best of both worlds, as all bindings in the same set live within the same continuous range, so that one `vkBindDescriptorSet` call translates into one ARB_multi_bind call per resource type used in the set.
+Then we get the best of both worlds, as all bindings in the same set live within the same continuous range, so that one `vkBindDescriptorSet` call translates into one ARB_multi_bind call per resource type used in the set (with the exception of UBOs which get +1 added to this value).
 
 And the Pipeline/Descriptor API can be consistent across IVideoDrivers.
 
@@ -60,3 +61,10 @@ Secondly by maintaining our sights on ARM and Mobile Vulkan, we need to limit ou
 IrrBAW will encourage and strive to put all possible per-pass and per-draw UBO and SSBO data in packed buffers with push_constant offsets.
 
 As for packing textures, we will work towards packing them in the same sized arrays or sparse texture arrays where possible.
+
+# Justification 8
+
+The Push Constants are emulated in OpenGL as a special UBO at binding point 0, they cannot be emulated as a special Uniform Struct as structs have no cross-platform packing rules. So only UBO emulation is possible, hence a requirement to follow std140 packing rules for being cross platform.
+
+There's room for OpenGL optimization, to have one or less UBO per emulated recorded command buffer and have it bound from the start till end, although with different offsets.
+Nvidia and AMD drivers optimize for rebinding the same buffer at the same bind-point at different offsets.
