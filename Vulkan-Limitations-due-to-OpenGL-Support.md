@@ -1,5 +1,5 @@
 # What are they
-1. No ability to use separate descriptor sets
+1. No ability to use separate descriptor sets (disputed)
 2. Every UBo/SSBO is a Dynamic UBO/SSBO (for now)
 3. No texture/sampler separation, combined imageSamplers only
 
@@ -29,3 +29,16 @@ InputAttachments do not exist in OpenGL and have no API role, however in Vulkan 
 This can also help to implement an implicit TextureBarrier insertion for OpenGL when we are writing to the same FBO we're rendering to.
 
 P.S. Still intend on creating texture view (vk image view) objects under OpenGL.
+
+# After note for Limitation 1
+
+But we really want to use separate descriptor sets to save on binding costs, so two solutions are possible:
+1) Require GLSL shader for OpenGL and Spir-V for Vulkan
+2) Use https://github.com/KhronosGroup/SPIRV-Cross to down-compile SPIRV-V to GLSL and require all shaders to come in SPIR-V
+
+Then we take it a whole level up and transcribe the (set,binding,type) vulkan tuple into a (type,binding) in OpenGL.
+The way we do it is simple, take the all the VK bindings of one type and generate a new binding to be the count of all objects of the same type in the previous sets or the previous bindings of the same type.
+
+Then we get the best of both worlds, as all bindings in the same set live within the same continuous range, so that one `vkBindDescriptorSet` call translates into one ARB_multi_bind call per resource type used in the set.
+
+And the Pipeline/Descriptor API can be consistent across IVideoDrivers.
