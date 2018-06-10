@@ -56,4 +56,5 @@
 - ARB_texture_barrier support
 - Own binary format for very very fast loading
 - Curated Extensions sub-repository (https://github.com/buildaworldnet/IrrlichtBAW/tree/master/ext)
+- Shared VAOs for hardware meshes
 - Cleaner API State change scheduling and state-tracking
