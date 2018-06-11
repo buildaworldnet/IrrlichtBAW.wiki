@@ -1,4 +1,6 @@
-_**Much more information to come here**_
+# API DOCUMENTATION
+
+Read here, https://github.com/buildaworldnet/IrrlichtBAW/wiki/Documentation .
 
 # External Dependencies
 
@@ -51,6 +53,6 @@ CMake can be used to build both targets.
 
 TBD through MoltenVK
 
-# (TO COM EVEN LATER) iOS
+# (TO COME EVEN LATER) iOS
 
 TBD through MoltenVK
