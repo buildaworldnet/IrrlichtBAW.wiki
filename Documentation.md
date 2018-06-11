@@ -12,6 +12,7 @@ on Windows.
 
 After running the HTML documentation will appear in the folder `/doctemp` in the root repository directory.
 
+The documentation is usually also available in html format in a zip file bundled with the release.
 
 **I know that...**
 
