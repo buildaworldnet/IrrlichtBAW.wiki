@@ -50,13 +50,14 @@ sort kernels and other functions in the irr::ext:: namespace
 For the same reason following things would not ever be in the
 core-engine, would not be priority and if-done would have to live in an
 extensions repository https://github.com/buildaworldnet/IrrlichtBAW/tree/master/ext:
-1) A Deferred Renderer
+1) PBR or Specific Lighting Models (GGX, Cook-Torrance, Blinn-Phong etc.)
+2) A Deferred Renderer
 2) Lightmapper
-3) COLLADA Loader
-4) Shadows
-5) Postprocessing of any kind
-6) Transparency
-7) Automated Occlusion Culling
+4) COLLADA Loader
+5) Shadows
+6) Postprocessing of any kind
+7) Transparency
+8) Automated Occlusion Culling
 This is simply because there are many many ways of doing the above, and
 none of them is "the right one" for even 80% of the use cases.
 So if IrrlichtBAW to support one in the core engine, it would have to support
@@ -83,3 +84,5 @@ being implemented in the engine core.
 
 Again it's not that I'm bashing the development of a 3D engine, game engine or level design tools around IrrlichtBAW or even normal 'stock' irrlicht. 
 It's just that those things should be their own separate project with their own repositories even if maintained by the same community.
+
+TL;DR We're making an engine, the gearbox and the steering you have to make yourself.
