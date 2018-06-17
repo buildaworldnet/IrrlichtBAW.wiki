@@ -85,4 +85,5 @@ being implemented in the engine core.
 Again it's not that I'm bashing the development of a 3D engine, game engine or level design tools around IrrlichtBAW or even normal 'stock' irrlicht. 
 It's just that those things should be their own separate project with their own repositories even if maintained by the same community.
 
-TL;DR We're making an engine, the gearbox and the steering you have to make yourself.
+
+**TL;DR** We're making an engine, the gearbox and the steering you have to make yourself.
