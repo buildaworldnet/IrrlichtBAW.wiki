@@ -23,9 +23,9 @@ Trivially, GPU will blend transparent triangles in the order that they are drawn
 So all you really need is to draw all the triangles making up your GUI from background to foreground.
 
 
-_To not completely kill your blending unit, I'd advise to draw the elements with alpha test (`discard` in pixel shader if to-be-output alpha<=244.0/255.0) foreground to background with Z-Buffering enabled as a prepass (also using a 1 channel alpha-only texture and a simpler shader)._
+_To not completely kill your blending unit, I'd advise to draw the elements in a pre-pass with alpha test (`discard` in pixel shader if to-be-output alpha<=244.0/255.0) foreground to background with Z-Buffering enabled as a prepass (also using a 1 channel alpha-only texture and a simpler shader)._
 
-_Then for the final pass you can draw you GUI back to front with early fragment tests explicitly forced._
+_Then for the final pass you can draw you GUI back to front with the full texture, Z-testing only and using the proper shader with early fragment tests explicitly forced._
 
 
 This is why assigning a Z-value helps, and it gives you a "key" to sort-on so that you don't need to remember and dance around the GUI element draw submission order (like you do in Irrlicht or other GUI systems with no concept of a Z-layer).
