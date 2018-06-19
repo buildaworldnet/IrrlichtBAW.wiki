@@ -106,3 +106,8 @@ Or more interestingly, keeping it like that and in texel coordinates (not the us
 
 _Since GUI doesn't deal with minification and huge scaling, mipmapping is really redundant. Moreover mip-mapping usually looks bad (blurry) so usually you prepare your GUI bitmaps to match display scale 1:1 ._
 _This is why instead of placing smaller textures at the base level of the texture array pool, you can place them higher up in the mip-chain to save on space and gain some flexibility in your pooling (and why I explicitly mentioned `texturePoolingMipOffset`)._
+
+# BONUS: I don't have MultiDrawIndirect (OpenGL 4+) or SSBO
+
+Call your local museum, maybe they have some AMD Radeon HD 5000 series GPUs they will donate to you.
+Or if you're really desperate emulate MultiDrawIndirect in software (ARB_multi_draw_indirect extension spec page even tells you how to with pseudo code!)
