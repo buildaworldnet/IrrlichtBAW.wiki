@@ -85,8 +85,24 @@ SMeshBuffer pooledMeshSpec; // a reduced form of IMeshBuffer storing only inform
 
 This SSBO (or UBO if you can manage under 4k GUI element types) should be accessed by the fragment shader to get the correct portion of the GUI texture array, and it could be done like this:
 ```glsl
-vec2 texCoord = elementSpec[elementType].originalTextureSize*originalVertexTexCoord+elementSpec[elementType].texturePoolingXYOffset;
-vec4 texColor = texture(vec3(texCoord,elementSpec[elementType].texturePoolingLayer),float(elementSpec[elementType].texturePoolingMipOffset));
+ivec2 texCoord = elementSpec[elementType].originalTextureSize*originalVertexTexCoord+elementSpec[elementType].texturePoolingXYOffset;
+vec4 texColor = texture(texID,vec3(vec2(texCoord)/textureSize(texID),elementSpec[elementType].texturePoolingLayer),float(elementSpec[elementType].texturePoolingMipOffset));
 ```
+You will want to create "virtual" GUI element types which would be used to combine hordes of other elements into batches corresponding entire windows, paragraphs of texts etc.
+
+Take for example text, if you generate text from font gui atlases, then you would most probably have a GUI element type per letter. Now if you wanted to render over 9000 characters of text, you would not want over 9000 separate GUI elements. Ideally you'd pre-bake that into a virtual GUI element with its own ID, with all the vertices pre-transformed and combined relative to the text-box.
+
+You could create these with the CPU or the GPU (compute shader and some atomics), really doesn't matter.
+
+# Pool all GUI element types' bitmaps/images into one 2D texture array
+
+Obviously because of what I mentioned before about needing to keep the `IGraphicsPipeline` object identical for all GUI elements, you can most probably expect atlasing in a texture array.
+
+However note that I propose keeping the per-vetex texture coordinates and independent of and orthogonal to the actual placement of the texture in the texture array pool via the use of the first `uint16_t` variables in the aforementioned GUI element type specifications.
 
 The cool thing about keeping this list semi-static and keeping the texture offsets separate is that you can change the location of the texture in the texture array pool without having to modify every vertex texture coordinate in the pooled vertices, this enables you the option defragmenting the texture pool should you create or remove GUI element types.
+
+Or more interestingly, keeping it like that and in texel coordinates (not the usual 0 to 1 range) helps if you resize the texture array (which serves as the pool) in the X and Y directions.
+
+_Since GUI doesn't deal with minification and huge scaling, mipmapping is really redundant. Moreover mip-mapping usually looks bad (blurry) so usually you prepare your GUI bitmaps to match display scale 1:1 ._
+_This is why instead of placing smaller textures at the base level of the texture array pool, you can place them higher up in the mip-chain to save on space and gain some flexibility in your pooling (and why I explicitly mentioned `texturePoolingMipOffset`)._
