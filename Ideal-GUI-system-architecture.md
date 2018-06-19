@@ -1,5 +1,8 @@
 There's one thing I admire in the UNIX philosophy, which is "do one thing and do it well", in the same spirit IrrlichtBAW does not try to re-invent the wheel or encourage anyone to do so, by rolling its/their own GUI system.
 
+So IrrlichtBAW will never have a GUI system.
+You can still however, submit your 3rdparty GUI library bindings or self-made GUI frameworks in pull requests into the `ext/gui` folder.
+
 There are plenty of libraries that do it, and do it well and have nice GUI tools to design the UI as well as generate the underlying C++ code.
 
 What the following does, is to describe the ideal way to draw GUI elements and/or override the drawing of a 3rd party GUI solution.
@@ -14,7 +17,7 @@ What needs to be done for this to be achieved:
 
 Now lets go through the list in reverse (no Z-order blending pun intended) order.
 
-# How is this possible in 1 (2) API Calls?
+# How is this possible in 1 (2) API Calls? (Assigning a Z-value)
 
 Trivially, GPU will blend transparent triangles in the order that they are drawn.
 So all you really need is to draw all the triangles making up your GUI from background to foreground.
@@ -22,3 +25,5 @@ _
 To not completely kill your blending unit, I'd advise to draw the elements with alpha test (`discard` in pixel shader if to-be-output alpha<=244.0/255.0) foreground to background with Z-Buffering enabled as a prepass (also using a 1 channel alpha-only texture and a simpler shader).
 Then for the final pass you can draw you GUI back to front with early_fragment_tests explicitly forced.
 _
+
+This is why assigning a Z-value helps, and it gives you a "key" to sort-on so that you don't need to remember and dance around the GUI element draw submission order (like you do in Irrlicht or other GUI systems with no concept of a Z-layer).
