@@ -280,7 +280,7 @@ Also a 1 pixel border in mipmap level 4 is a 16 pixel border in the base mip map
 
 # Pixel Shader Derivative-based Tangent Space Calculation (TBD!!!)
 
-If calculating the tangent vector per-vertex is flawed and needs a per-pixel correction, or a splitting of merged vertices, if we could do the whole thing in the pixel shader, why shouldn't we?
+If calculating the tangent vector per-vertex is flawed and needs a per-pixel correction, or a splitting of merged vertices, then if we could do the whole thing in the pixel shader, why shouldn't we?
 
 ## The Derivative Functions
 ## Derivatives can be used to calculate the normal
