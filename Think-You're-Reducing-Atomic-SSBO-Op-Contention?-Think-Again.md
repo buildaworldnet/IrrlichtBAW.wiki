@@ -1,6 +1,12 @@
+**NOTE: All of the below apply to a Geforce 1060 running driver 387.34 on Ubuntu, YMMV!!! **
+_Although we have testing data from other cards (scroll to the end)._
+
 # What we tried to do
 
 We tried to implement occlusion queries in a modern way with SSBO stores and atomics, essentially different objects are writing to associated `uint`s in an SSBO.
+
+**NOTE: Please stop reading if the address you are atomically operating on is DATA DEPENDENT, the following applies only for atomic operations performed on DYNAMICALLY UNIFORM addresses with DYNAMICALLY UNIFORM operands!**
+_Which is actually most of the Append/Consume buffer scenarios._
 
 We did what seemed to be reasonable and is always recommended in every CUDA presentation, which is to _make sure that the separate threads/invocations in a warp/subgroup are performing atomic operations on different memory addresses (yet on the same cache line)_.
 
@@ -17,7 +23,8 @@ In the case of `atomicAdd` writing to a dynamically uniform address (possibly on
 
 So in that specific case don't try to be clever and reduce atomic contention.
 
-**Most important thing to note is that other atomic operations, even with dynamically uniform addresses and operands WILL NOT benefit from the same speed-up as `atomicAdd`, and you NEED to do this optimization manually with ARB_shader_ballot or NV_shader_thread_group.**
+**Most important thing to note is that other atomic operations, even with dynamically uniform addresses and operands WILL NOT benefit from the same speed-up as `atomicAdd`. Even other NVidia GPUs/drivers do not perform this automagical optimization!**
+**So you NEED to do this optimization manually with ARB_shader_ballot or NV_shader_thread_group.**
 
 How does this actually happen?
 
@@ -120,10 +127,30 @@ Hilariously everything was 40x slower than `atomicAdd`, despite the fact that th
 
 **This is a very important thing to note for people who are using these other operations and counting on performance comparable to `atomicAdd`, you NEED to do this optimization manually with ARB_shader_ballot or NV_shader_thread_group.**
 
-# Benchmark and Results
+# Benchmark and Results (on other GPU and driver configurations)
 
-[Benchmark Example](https://github.com/buildaworldnet/IrrlichtBAW/tree/b0f00d49609563bf0ef550830c94850f97041285/examples_tests/29.SSBOAtomicsBenchmark)
+[Benchmark Example](https://github.com/buildaworldnet/IrrlichtBAW/tree/b0f00d49609563bf0ef550830c94850f97041285/examples_tests/29.SSBOAtomicsBenchmark) available as source, compiled Linux binary, and soon a compiled windows EXE.
+
 [Benchmark Results](https://docs.google.com/spreadsheets/d/1eofxEE_4oHo9pl0B3Hqg5RkBVVO9C4gF591YFRhimXs/edit?usp=sharing)
+
+Tested so far:
+* Linux NVidia 1060 Mobile
+* Windows NVidia 660 Desktop (follows expectations more closely)
+
+# Conclusion
+
+Because the automagically compile time optimization cannot be guaranteed across vendors, nor even across GPUs and drivers from the same vendor, one must manually implement the balloting optimization.
+
+This is especially important given that the older but capable (having both NV_shader_thread_group and ARB_shader_ballot extensions) NVidia GPUs such as the 660 do not exhibit this peculiar behaviour, which means you cannot count on the shader compiler to do this magic for you.
+
+How to implement it:
+1. If you have NV_shader_thread_group, use it but dont try to use gl_SMIDNV to ease inter-SM contention*
+2. Else if you only have ARB_shader_ballot, use it but don't try to deduce the CU to ease inter CU contention
+3. Assume the GPU is too old and too dumb to notice the atomic ops are happening on different addresses and just issue atomics on the same global address.
+
+So basically all approaches call for 0 duplication of counters and 2nd pass merge in SSBO.
+
+* Using gl_SMIDNV will buy you a couple % perf on older cards but it will loose you a couple % on newer cards, although this may be only applicable to the `atomicAdd(dynamicallyUniformAddress,dynamicallyUniformConstant)` case
 
 
 # Open Question?
