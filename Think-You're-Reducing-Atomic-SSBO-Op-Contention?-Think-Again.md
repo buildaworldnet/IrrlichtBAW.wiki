@@ -1,4 +1,4 @@
-**NOTE: All of the below apply to a Geforce 1060 running driver 387.34 on Ubuntu, YMMV!!! **
+** NOTE All of the below apply to a Geforce 1060 running driver 387.34 on Ubuntu, YMMV!!! **
 _Although we have testing data from other cards (scroll to the end)._
 
 # What we tried to do
@@ -6,6 +6,7 @@ _Although we have testing data from other cards (scroll to the end)._
 We tried to implement occlusion queries in a modern way with SSBO stores and atomics, essentially different objects are writing to associated `uint`s in an SSBO.
 
 **NOTE: Please stop reading if the address you are atomically operating on is DATA DEPENDENT, the following applies only for atomic operations performed on DYNAMICALLY UNIFORM addresses with DYNAMICALLY UNIFORM operands!**
+
 _Which is actually most of the Append/Consume buffer scenarios._
 
 We did what seemed to be reasonable and is always recommended in every CUDA presentation, which is to _make sure that the separate threads/invocations in a warp/subgroup are performing atomic operations on different memory addresses (yet on the same cache line)_.
@@ -146,7 +147,7 @@ This is especially important given that the older but capable (having both NV_sh
 How to implement it:
 1. If you have NV_shader_thread_group, use it but dont try to use gl_SMIDNV to ease inter-SM contention*
 2. Else if you only have ARB_shader_ballot, use it but don't try to deduce the CU to ease inter CU contention
-3. Assume the GPU is too old and too dumb to notice the atomic ops are happening on different addresses and just issue atomics on the same global address.
+3. Just issue atomics on the same global address! Assume the GPU is too old and too dumb to notice the atomic ops are happening on unique addresses across the invocation sub-group, and that this will actually serialize your atomics even further as the GPU will have to deal with many more locks than for a single address.
 
 So basically all approaches call for 0 duplication of counters and 2nd pass merge in SSBO.
 
