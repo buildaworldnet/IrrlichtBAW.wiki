@@ -17,6 +17,8 @@ In the case of `atomicAdd` writing to a dynamically uniform address (possibly on
 
 So in that specific case don't try to be clever and reduce atomic contention.
 
+**Most important thing to note is that other atomic operations, even with dynamically uniform addresses and operands WILL NOT benefit from the same speed-up as `atomicAdd`, and you NEED to do this optimization manually with ARB_shader_ballot or NV_shader_thread_group.**
+
 How does this actually happen?
 
 ## Option 1: Hidden Usage of shared memory! (Unlikely)
