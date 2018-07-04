@@ -80,7 +80,7 @@ However these results come from a single GPU (mobile Geforce 1060) and we could 
 
 Armed with the rather odd benchmark results, we pondered how we could leverage the warp/sub-group information to improve on the naive case or at least ensure the same performance without blind faith in the shader compiler or some exotic built-in instructions.
 
-[Revision With the Benchmark in the Repository](https://github.com/buildaworldnet/IrrlichtBAW/tree/f9e994ef1f057054af70adc67fd04e1b4b99339d/examples_tests/29.SSBOAtomicsBenchmark)
+[Revision With the Benchmark in the Repository](https://github.com/buildaworldnet/IrrlichtBAW/tree/b0f00d49609563bf0ef550830c94850f97041285/examples_tests/29.SSBOAtomicsBenchmark)
 
 First the SSBO was made to be 1MB regardless of method used and an additional offset (dependant on a uniform variable) was added to the address in the SSBO to perform the atomic on. This was done to account for caching, prefetches etc.
 _This made no difference_
@@ -122,7 +122,7 @@ Hilariously everything was 40x slower than `atomicAdd`, despite the fact that th
 
 # Benchmark and Results
 
-[Benchmark Example](https://github.com/buildaworldnet/IrrlichtBAW/tree/master/examples_tests/29.SSBOAtomicsBenchmark)
+[Benchmark Example](https://github.com/buildaworldnet/IrrlichtBAW/tree/b0f00d49609563bf0ef550830c94850f97041285/examples_tests/29.SSBOAtomicsBenchmark)
 [Benchmark Results](https://docs.google.com/spreadsheets/d/1eofxEE_4oHo9pl0B3Hqg5RkBVVO9C4gF591YFRhimXs/edit?usp=sharing)
 
 
