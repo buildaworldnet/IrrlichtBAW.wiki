@@ -86,12 +86,14 @@ _This made no difference_
 The first and last case were left the same to allow for comparisons, but the rest were changed.
 1. Naive all invocations atomically increase on the same address
 2. Same as previously, but result down shifted by 5 so that each whole NVidia warp would get the same address
-3. Same as previously, but result down shifted by 5 so that each whole NVidia warp would get the same address
-4. Same as method 3 but actually using `gl_SubGroupInvocationARB` to provide the first `log2(gl_SubGroupSizeARB)` bits of the address for ideal sub-group to cache-line correspondence and ordering
-5. Using explicitly given (by `NV_shader_thread_group`) current invocation's thread-in-warp-ID and active SM-ID to ensure absolutely 0 atomic contention amongst all active invocations on the whole GPU
-6. Just using `gl_SubGroupInvocationARB` and not caring about inter-CU global contention
-7. Using `gl_SMIDNV` to eliminate contention between CU/SMs but not in the warp.
+3. This time only each whole sub-group gets assigned a different address depending on `gl_FragCoord` and the heuristic is vastly improved with a compile-time preprocessor macro defining different rasterization micro-tile dimensions for INTEL and non-INTEL GPUs (AMD's, as Nvidia always has NV_shader_thread_group available)
+4. Same as method 3 but using `ballotARB` to perform a pseudo-reduction and to elect only 1 invocation in a sub-group to write the result to memory
+5. Using `NV_shader_thread_group`'s `gl_SMIDNV` to give each CU a different global address
+6. Only using `ballotARB` to perform a pseudo-reduction and electing only one invocation in a sub-group to perform `atomicAdd`, BUT ON A SINGLE GLOBAL ADDRESS FOR ALL CUs
+7. Only using `activeThreadsNV` to perform a pseudo-reduction and electing only one thread in a warp to perform `atomicAdd`, BUT ON A SINGLE GLOBAL ADDRESS FOR ALL SMs
 8. A control where all invocations write "1" to the same address in an SSBO (both coherent and incoherent qualifier gave identical results)
+
+[The results were very informative and helped us to confirm a number of theories.](https://docs.google.com/spreadsheets/d/1eofxEE_4oHo9pl0B3Hqg5RkBVVO9C4gF591YFRhimXs/edit?usp=sharing)
 
 # Third Round (Unpublished)
 
@@ -110,10 +112,17 @@ As the 1st reason was impossible to verify with testing, we proceeded to test fo
 It was only after implementing software optimizations using `ballotARB` we thought to do the same optimization on the control case, i.e. only elect one invocation in a group to do the global store.
 And thats when the control case ended up being 2-10% faster than the naive `atomicAdd` first bechmark case.
 
+Later we also tried implement the store with an atomic op without any ARB_shader_ballot optimizations with `atomicMax`,`atomicOr`,`atomicExchange` and `atomicCompSwap`, simply to see if we will get the same speed as `atomicAdd`. Obviously none of the return values were used and the operand was always a constant `1u`.
+
+Hilariously everything was 40x slower than `atomicAdd`, despite the fact that the exact same optimization with `ballotARB` could have been applied to all these cases, it seems the compiler only cares about `atomicAdd`.
+
+**This is a very important thing to note for people who are using these other operations and counting on performance comparable to `atomicAdd`, you NEED to do this optimization manually with ARB_shader_ballot or NV_shader_thread_group.**
+
 # Benchmark and Results
 
 [Benchmark Example](https://github.com/buildaworldnet/IrrlichtBAW/tree/master/examples_tests/29.SSBOAtomicsBenchmark)
 [Benchmark Results](https://docs.google.com/spreadsheets/d/1eofxEE_4oHo9pl0B3Hqg5RkBVVO9C4gF591YFRhimXs/edit?usp=sharing)
+
 
 # Open Question?
 
