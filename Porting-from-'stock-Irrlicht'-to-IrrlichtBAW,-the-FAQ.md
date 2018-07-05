@@ -139,6 +139,7 @@ They are relics of the past from DX10/OpenGL3.3 when hardware didn't have global
 You can make append/consume buffers which perform far better when emulating your transform feedback with a compute shader, as you can compact your output in shared memory first before writing out to global, reducing atomic contention.
 SSBOs can do everything ACBs can do and more!
 (Most notably they allow you to use millions of individual counters at once and do more atomic operations than just increment,decrement,compare-and-swap and fetch)
+[Look here on some performance of dynamically uniform counters and best performance practices when wanting to emulate ACBs or global lists.](https://github.com/buildaworldnet/IrrlichtBAW/wiki/Think-You're-Reducing-Atomic-SSBO-Op-Contention%3F-Think-Again)
 
 **33. Where can I set my SSBO, UBO, Fragment Output, Attribute etc. bindings?**
 In your GLSL shader source!
