@@ -69,9 +69,9 @@ Because retro-fixing all existing loaders to thread-safe, fitting the new data-b
 COLLADA or the newer Khronos exchange format could be a nice addition.
 But please please please, use the .baw format as it will cut your loading time by a factor of 4 to 100.
 
-**17. TBReused.**
+**17. Do you support 32bit indices for mesh buffers? **
 
-XXXX
+Yes we do, we support no indices (implicit ix buffer of 0,1,2,3,4,..), 16bit indices and 32bit indices. Just set the correct `E_INDEX_TYPE` in the `IMeshBuffer` and make sure you have a correct buffer hooked up to the `IMeshBuffer` as well (either of uint16_t or uint32_t).
 
 **18. Where's the GUI?**
 
@@ -86,7 +86,7 @@ NO, for best performance instance data needs to live in a contiguous memory arra
 
 **20. I get compile errors such as `target specific option mismatch`, `error: ‘dynamic_cast’ not permitted with -fno-rtti`** 
 
-Either for a magical reason you are missing some compile flags (especially the SSE3/AVX), or you're using the wrong project/make system look at point 17.
+Either for a magical reason you are missing some compile flags (especially the SSE3/AVX), or you're using the wrong project/make system.
 
 **21. What hardware do you support?**
 
