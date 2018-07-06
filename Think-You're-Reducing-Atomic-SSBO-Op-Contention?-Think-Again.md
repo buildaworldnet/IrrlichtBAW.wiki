@@ -147,9 +147,10 @@ This is especially important given that the older but capable (having both NV_sh
 How to implement it:
 1. If you have NV_shader_thread_group, use it but dont try to use gl_SMIDNV to ease inter-SM contention*
 2. Else if you only have ARB_shader_ballot, use it but don't try to deduce the CU to ease inter CU contention
-3. Just issue atomics on the same global address! Assume the GPU is too old and too dumb to notice the atomic ops are happening on unique addresses across the invocation sub-group, and that this will actually serialize your atomics even further as the GPU will have to deal with many more locks than for a single address.
+3. Unless you have an INTEL GPU on Windows, just issue atomics on the same global address! Assume the GPU is too old and too dumb to notice the atomic ops are happening on unique addresses across the invocation sub-group, and that this will actually serialize your atomics even further as the GPU will have to deal with many more locks than for a single address.
+4. Intel on Windows just has to be a special snowflake, as such it does not expose `ARB_ballot` on any recent GPUs while the mesa version (Linux) of the driver does. In such case, if point 2 does not apply, use method 3 with tile dimensions specifically tuned to match Intel's SIMD8 (4x2) or SIMD16 mode (8x2). It should win you about 100% speed over the naive case.
 
-So basically all approaches call for 0 duplication of counters and 2nd pass merge in SSBO.
+So basically all approaches except 4 call for 0 duplication of counters and 2nd pass merge in SSBO.
 
 * Using gl_SMIDNV will buy you a couple % perf on older cards but it will loose you a couple % on newer cards, although this may be only applicable to the `atomicAdd(dynamicallyUniformAddress,dynamicallyUniformConstant)` case
 
