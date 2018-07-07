@@ -2,7 +2,8 @@
 1. New buffer created each frame and destroyed at end of frame
 2. One buffer updated each frame
 3. One buffer mapped through the whole runtime, updated (and bound) each frame in 4-way round robin manner
-4. Same as case 3 but with coherent flag
+4. Same as case 3 but with coherent flag  
+  
 Each of above tested in 16 combinations of 4 conditions:
 * **IN_CPU_MEM** - buffer storage in client memory					
 * **RASTERIZER_DISCARD** - ?? rasterizer off					
