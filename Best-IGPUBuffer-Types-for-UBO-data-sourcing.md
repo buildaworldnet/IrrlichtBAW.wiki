@@ -6,7 +6,7 @@
   
 Each of above tested in 16 combinations of 4 conditions:
 * **IN_CPU_MEM** - buffer storage in client memory					
-* **RASTERIZER_DISCARD** - ?? rasterizer off					
+* **RASTERIZER_DISCARD** - rasterizer off					
 * **DONT_UPDATE_BUF** - not updating buffer each frame					
 * **ATTRIB_DIVISOR** - value of attribute divisor (0 or 1); if equal 1 than vertex buffer is 40 bytes (10x float; max instance count is 10)					
 
