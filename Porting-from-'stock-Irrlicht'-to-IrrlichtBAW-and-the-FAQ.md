@@ -32,11 +32,11 @@ No I just felt that doing everything your own way including basic STL containers
 `stdint.h` should provide you with all the joy in the world across all major platforms.
 If you need vector<> and string<> to perform well on small data sets with very frequent construction and destruction, please provide custom allocators, not rewrite the entire container!
 
-**8. Why are the examples_tests not nicely documented in Irrlicht tutorial format?**
+** 8. Why are the examples_tests not nicely documented in Irrlicht tutorial format? **
 
 No time, but I guess you can start once you figure out the first one and we'll join in?
 
-**9. TBR **
+** 9. TBR **
 
 XXX
 
@@ -120,7 +120,7 @@ Only the Burning's video is left for simple 2D drawing.
 Because it's meant to draw only 2D images for the purpose of having some debug visual output when an OpenGL context cannot be initialized (updaters, error messages, etc.).
 We plan to cut it down more or give explicit access to an SDL2 window for software blitting.
 
-**27. OpenSSL is not included in the repository and I'm getting compiler and linker errors about ssl, libeay32, crypto, EVP, etc. **
+** 27. OpenSSL is not included in the repository and I'm getting compiler and linker errors about ssl, libeay32, crypto, EVP, etc. **
 
 You need to compile OpenSSL yourself, we did this on purpose so that we do not have the responsability to ship you the latest OpenSSL inbetween stable engine releases, so that your application is not vulnerable to whatever security holes are found and patched in OpenSSL between its own releases.
 
