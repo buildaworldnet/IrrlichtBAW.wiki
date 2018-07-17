@@ -90,7 +90,7 @@ Either for a magical reason you are missing some compile flags (especially the S
 
 **21. What hardware do you support?**
 
-AVX capable CPU.
+AVX capable CPU, SSE3 will work for now, but not very long.
 The GPU must support OpenGL 4.3 core profile, `ARB/EXT_direct_state_access`, `ARB_texture_storage`, `ARB_buffer_storage` and a few other minor extensions which have 99% coverage across even older GPUs (except for Mac OS).
 Also the GPU must still receive driver updates from the manufacturer on your OS.
 
@@ -117,6 +117,15 @@ Only the Burning's video is left for simple 2D drawing.
 
 Because it's meant to draw only 2D images for the purpose of having some debug visual output when an OpenGL context cannot be initialized (updaters, error messages, etc.).
 We plan to cut it down more or give explicit access to an SDL2 window for software blitting.
+
+**27. OpenSSL is not included in the repository and I'm getting compiler and linker errors about ssl, libeay32, crypto, EVP, etc. **
+
+You need to compile OpenSSL yourself, we did this on purpose so that we do not have the responsability to ship you the latest OpenSSL inbetween stable engine releases, so that your application is not vulnerable to whatever security holes are found and patched in OpenSSL between its own releases.
+
+If you are really struggling to compile OpenSSL (most probably on Windows), there is a special flag `_IRR_COMPILE_WITH_OPENSSL_` which can be commented out to help you hit the ground running with IrrBAW development.
+https://github.com/buildaworldnet/IrrlichtBAW/commit/96e9bc882c8db3da15b401a5bc9ffb51088df271#diff-bca87919a17e121651fe119529fa7948R241
+
+However by doing this, you will disable the ability to load and write compressed data from and to .baw files, which will result in failed model and texture loads if the files were made with compression.
 
 **30. Where is Transform Feedback?**
 
