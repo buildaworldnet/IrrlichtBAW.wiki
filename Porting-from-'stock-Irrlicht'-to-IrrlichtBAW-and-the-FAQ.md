@@ -14,11 +14,13 @@ No, now go back with your toys to the Unity or Unreal Blueprint sandbox.
 **4. Why is my shader not compiling?**
 
 Most probably because you haven't put `#version XXX core` at the top of the shader where XXX>=430
-Make sure your shader is made for GLSL core profile (the one where you pass everything down yourself and explicitly define binding points for inputs and outputs).
+Make sure your shader is made for GLSL core profile with extra requirements:
+1. Use layout(binding=x) to explicitly declare bind-points on textures, fragment shader outputs, etc. as they cannot be set from C++
+2. Do not use uniform variables, use Uniform Interface Blocks with data provided by Uniform Buffer Objects
 
 **5. I have my shader but the object its drawing has disappeared.**
 
-My best bet is that you're not passing down the uniforms (push_constants in Vulkan) or Uniform Buffer Objects which define the transformation matrices for your vertex shader.
+My best bet is that you're not passing down the uniforms data (push_constants in Vulkan) or Uniform Buffer Objects which define the transformation matrices for your vertex shader.
 
 **6. My shader is showing the wrong texture.**
 
@@ -32,11 +34,11 @@ If you need vector<> and string<> to perform well on small data sets with very f
 
 **8. Why are the examples_tests not nicely documented in Irrlicht tutorial format?**
 
-No time, but I guess you can start?
+No time, but I guess you can start once you figure out the first one and we'll join in?
 
-**9. Why does the tutorial generating doxygen script not work?**
+**9. TBR **
 
-See point 8.
+XXX
 
 **10. Will you support BigEndian, Xbox, PS3?**
 
