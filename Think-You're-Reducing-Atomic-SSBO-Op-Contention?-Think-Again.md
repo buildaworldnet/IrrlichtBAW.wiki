@@ -1,5 +1,5 @@
-** NOTE All of the below apply to a Geforce 1060 running driver 387.34 on Ubuntu, YMMV!!! **
-_Although we have testing data from other cards (scroll to the end)._
+**** NOTE All of the below apply to a Geforce 1060 running driver 387.34 on Ubuntu, YMMV!!! ****
+_Although we have testing data from other cards (scroll to the end). 20.07.2018 there is an error in the Intel GPU testing methodology._
 
 # What we tried to do
 
@@ -15,6 +15,8 @@ However we noticed a problem when upgrading from the naive implementation to one
 
 The problem was that suddenly the whole code was 10x up to 30x slower!
 So naturally a benchmark was constructed to investigate the different methods of incrementing that counter for a large amount of pixels on screen.
+
+**NOTE:** Intel GPUs actually benefit from atomic operations on different addresses, to the point of actually being faster than stores to the same address (most probably because Intel has more levels of GPU caches).
 
 # TL;DR
 
@@ -70,8 +72,8 @@ At first a complete 8 case (actually 7 without the control) benchmark was constr
 
 The cases examined were (with an assumption of 4 Compute Units/SMs in the GPU):
 1. Naive all invocations atomically increase on the same address
-2. Using `gl_FragCoord` to try deduce `gl_ThreadInWarpNV` for NVIDIA (which actually matched up to `gl_ThreadInWarpNV`) 
-3. Using `gl_FragCoord` to try deduce `gl_SubGroupInvocationARB` for Intel GPUs assuming the 4x2 SIMD configuration is always used for the fragment shader and rasterization
+2. Using `gl_FragCoord` to try deduce `gl_ThreadInWarpNV` for NVIDIA (which actually matched up to `gl_ThreadInWarpNV`)
+3. ~~Using `gl_FragCoord` to try deduce `gl_SubGroupInvocationARB` for Intel GPUs assuming the 4x2 SIMD configuration is always used for the fragment shader and rasterization~~ **This was actually deducing the group ID not invocation ID**
 4. Same as method 3 but actually using `gl_SubGroupInvocationARB` to provide the first `log2(gl_SubGroupSizeARB)` bits of the address for ideal sub-group to cache-line correspondence and ordering
 5. Using explicitly given (by `NV_shader_thread_group`) current invocation's thread-in-warp-ID and active SM-ID to ensure absolutely 0 atomic contention amongst all active invocations on the whole GPU
 6. Just using `gl_SubGroupInvocationARB` and not caring about inter-CU global contention
@@ -96,7 +98,7 @@ _This made no difference_
 The first and last case were left the same to allow for comparisons, but the rest were changed.
 1. Naive all invocations atomically increase on the same address
 2. Same as previously, but result down shifted by 5 so that each whole NVidia warp would get the same address
-3. This time only each whole sub-group gets assigned a different address depending on `gl_FragCoord` and the heuristic is vastly improved with a compile-time preprocessor macro defining different rasterization micro-tile dimensions for INTEL and non-INTEL GPUs (AMD's, as Nvidia always has NV_shader_thread_group available)
+3. ~~This time only each whole sub-group gets assigned a different address depending on `gl_FragCoord` and the heuristic is vastly improved with a compile-time preprocessor macro defining different rasterization micro-tile dimensions for INTEL and non-INTEL GPUs (AMD's, as Nvidia always has NV_shader_thread_group available) ~~ **This was actually deducing the group ID not invocation ID**
 4. Same as method 3 but using `ballotARB` to perform a pseudo-reduction and to elect only 1 invocation in a sub-group to write the result to memory
 5. Using `NV_shader_thread_group`'s `gl_SMIDNV` to give each CU a different global address
 6. Only using `ballotARB` to perform a pseudo-reduction and electing only one invocation in a sub-group to perform `atomicAdd`, BUT ON A SINGLE GLOBAL ADDRESS FOR ALL CUs
@@ -104,6 +106,8 @@ The first and last case were left the same to allow for comparisons, but the res
 8. A control where all invocations write "1" to the same address in an SSBO (both coherent and incoherent qualifier gave identical results)
 
 [The results were very informative and helped us to confirm a number of theories.](https://docs.google.com/spreadsheets/d/1eofxEE_4oHo9pl0B3Hqg5RkBVVO9C4gF591YFRhimXs/edit?usp=sharing)
+
+** UPDATE 20.07.2018 : ** Actually what we measured on the Intel card (method 3) was invalid, what should have been measured which was to use the lowest significant bits in `gl_FragCoord` to get unique addresses per-pixel and not per-block of pixels. With that taken into account the results were not 850ms but somewhere around 130ms, which strangely enough is also faster than a simple store to the same address.
 
 # Third Round (Unpublished)
 
@@ -148,7 +152,7 @@ How to implement it:
 1. If you have NV_shader_thread_group, use it but dont try to use gl_SMIDNV to ease inter-SM contention*
 2. Else if you only have ARB_shader_ballot, use it but don't try to deduce the CU to ease inter CU contention
 3. Unless you have an INTEL GPU on Windows, just issue atomics on the same global address! Assume the GPU is too old and too dumb to notice the atomic ops are happening on unique addresses across the invocation sub-group, and that this will actually serialize your atomics even further as the GPU will have to deal with many more locks than for a single address.
-4. Intel on Windows just has to be a special snowflake, as such it does not expose `ARB_ballot` on any recent GPUs while the mesa version (Linux) of the driver does. In such case, if point 2 does not apply, use method 3 with tile dimensions specifically tuned to match Intel's SIMD8 (4x2) or SIMD16 mode (8x2). It should win you about 100% speed over the naive case.
+4. Intel on Windows just has to be a special snowflake, as such it does not expose `ARB_ballot` on any recent GPUs while the mesa version (Linux) of the driver does. In such case, if point 2 does not apply, ~~use method 3~~ **use gl_FragCoord to pick unique adress** with tile dimensions specifically tuned to match Intel's SIMD8 (4x2) or SIMD16 mode (8x2). It should win you about 100% speed over the naive case.
 
 So basically all approaches except 4 call for 0 duplication of counters and 2nd pass merge in SSBO.
 
