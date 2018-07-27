@@ -1,5 +1,5 @@
 # Benchmark cases
-1. New buffer created each frame and destroyed at end of frame
+1. ~New buffer created each frame and destroyed at end of frame~ (Impossible to do on Vulkan, need staging buffer anyway)
 2. One buffer updated each frame
 3. One buffer mapped through the whole runtime, updated (and bound) each frame in 4-way round robin manner
 4. Same as case 3 but with *coherent* flag  
