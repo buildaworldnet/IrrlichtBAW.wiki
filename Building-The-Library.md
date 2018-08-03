@@ -20,6 +20,8 @@ IrrlichtBAW uses or will use the following Boost libraries:
 * Bimap
 * Context (maybe, and if yes only the fcontext_t variant)
 * Coroutine (maybe maybe)
+* Special
+* Stacktrace (we already have stack tracing on Linux, might be less work to do it on Win)
 
 The maybe's depend on how xplatform and easy to operate the boost::context is, esp w.r.t. Linux, Windows and Android.
 The use of coroutine depends on context.
