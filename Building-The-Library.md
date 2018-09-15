@@ -16,7 +16,6 @@ Read here, https://github.com/buildaworldnet/IrrlichtBAW/wiki/Documentation .
 # Future Boost Library Dependencies
 
 IrrlichtBAW uses or will use the following Boost libraries:
-* Align
 * Bimap
 * Context (maybe, and if yes only the fcontext_t variant)
 * Coroutine (maybe maybe)
