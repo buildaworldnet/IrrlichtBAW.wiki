@@ -29,28 +29,15 @@ We will not use boost::fibers as we need our own complex scheduler.
 
 # With CMake
 
-MSVC compiler untested, MinGW untested, GCC only tested so far on linux.
+Best to use cmake-gui.
 
-To configure (replace build type and path appropriately)
-```
-cmake -DCMAKE_BUILD_TYPE={Release/Debug} /relative/path/to/source/Irrlicht/
-```
-To compile Graphics Capable Target
-```
-make Irrlicht
-```
-To compile the Headless Server Target
-```
-make IrrlichtServer
-```
-If successful the libraries will appear in your build directory.
+Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure".
 
-To install to the relevant predefined directory ( `./lib/Linux`,`./lib/Win32-gcc` etc.)
-```
-make install
-```
+If you're sure that you have OpenSSL in `../openssl` relatively to root IrrlichtBAW fir, you can go with `NASTY_OPENSSL_WORKAROUND` option, however on Linux CMake should easily find it anyway.
 
-You can set your own install path during cmake invocation, you most probably want to explicitly add `lib` to the end.
+For single-config IDEs (Code::Blocks) you'll have to manually set `CMAKE_BUILD_TYPE` to `Debug` or `Release`. `Release` is default.
+
+You also have options `BUILD_EXAMPLES` and `BUILD_TOOLS` which do exactly what they say. By "tools" you should currently understand just `convert2baw`.
 
 # Windows 8+ 64bit
 
