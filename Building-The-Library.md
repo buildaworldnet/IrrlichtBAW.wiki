@@ -31,7 +31,7 @@ We will not use boost::fibers as we need our own complex scheduler.
 
 Best to use cmake-gui.
 
-Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure".
+Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure". When CMake asks you to choose compiler/IDE, make check whether there's a distinct option for 64bit mode and, if this is the case, choose this one.
 
 If you're sure that you have OpenSSL in `../openssl` relatively to root IrrlichtBAW fir, you can go with `NASTY_OPENSSL_WORKAROUND` option, however on Linux CMake should easily find it anyway.
 
