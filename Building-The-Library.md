@@ -4,7 +4,10 @@ Read here, https://github.com/buildaworldnet/IrrlichtBAW/wiki/Documentation .
 
 # Clone
 
-Clone IrrlichtBAW with `git clone --recurse-submodules -j8 https://github.com/buildaworldnet/IrrlichtBAW.git`.
+Clone IrrlichtBAW with 
+```
+git clone --recurse-submodules -j8 https://github.com/buildaworldnet/IrrlichtBAW.git
+```
 If you haven't cloned `recursive`ly, you can still fix that with
 ```
 git submodule init
