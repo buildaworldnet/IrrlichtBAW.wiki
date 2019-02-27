@@ -45,8 +45,6 @@ Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where y
 Check on all the `SKIP_` options related to testing or installing (those come from shaderc and its dependencies). Also uncheck all the options which triggers testing or installing. If building for MSVC, make sure that options `LLVM_USE_CRT_DEBUG` and `LLVM_USE_CRT_RELEASE` cmake vars are set to to `MTd` and `MT` respectively.
 There's also a chance (especially on Windows) that CMake won't be able to find location of openssl automatically and you'll have to set openssl include dir and libs manually.
 
-Important: on Linux, because of bug in shaderc build system, you'll have to put empty file named `libshaderc_combined.a` into `IrrlichtBAW-root-dir/3rdparty/shaderc/libshaderc/`. See [this issue](https://github.com/google/shaderc/issues/568).
-
 For single-config IDEs (Code::Blocks) you'll have to manually set `CMAKE_BUILD_TYPE` to `Debug` or `Release`. `Release` is default.
 
 You also have options `BUILD_EXAMPLES` and `BUILD_TOOLS` which do exactly what they say. By "tools" you should currently understand just `convert2baw`.
