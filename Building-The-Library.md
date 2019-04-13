@@ -17,10 +17,8 @@ git submodule update
 # External Dependencies
 
 1. gl.h header for OpenGL (possible to obtain even on headless servers from mesa-libgl-devel)
-2. OpenSSL (libcrypto.a and libssl.a)
-3. An OpenCL SDK (can get rid of it by compiling without the two OpenCL files) 
-4. [shaderc](https://github.com/google/shaderc) (as git submodules)
-5. **FUTURE** Boost 1.67 (see below for boost dependencies)
+2. An OpenCL SDK (can get rid of it by compiling without the two OpenCL files)
+3. **FUTURE** Boost 1.67 (see below for boost dependencies)
 
 **For building without a package manager (codeblocks and CMake with `NASTY_OPENSSL_WORKAROUND`):**
 1. Have the OpenSSL include files in a directory `../openssl` relative to the repository root
