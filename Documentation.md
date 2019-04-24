@@ -1,3 +1,5 @@
+**THIS INFORMATION IS BADLY OUT OF DATE DUE TO THE CMAKE WORK**
+
 Can be made with the script
 
 https://github.com/buildaworldnet/IrrlichtBAW/blob/master/scripts/doc/irrlicht/makedocumentation.sh
