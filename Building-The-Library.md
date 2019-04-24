@@ -39,7 +39,7 @@ We will not use boost::fibers as we need our own complex scheduler.
 
 # With CMake (64bit, Windows and Linux)
 
-Best to use cmake-gui (combined with `vcpkg` on Windows).
+Best to use cmake-gui.
 
 Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure". When CMake asks you to choose compiler/IDE, make sure to check whether there's a distinct option for 64bit mode and, if this is the case, choose this one.
 
