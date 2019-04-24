@@ -37,14 +37,11 @@ IrrlichtBAW uses or will use the following Boost libraries:
 The maybe's depend on how xplatform and easy to operate the boost::context is, esp w.r.t. Linux, Windows and Android.
 We will not use boost::fibers as we need our own complex scheduler.
 
-# With CMake
+# With CMake (64bit, Windows and Linux)
 
 Best to use cmake-gui (combined with `vcpkg` on Windows).
 
 Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure". When CMake asks you to choose compiler/IDE, make sure to check whether there's a distinct option for 64bit mode and, if this is the case, choose this one.
-
-Check on all the `SKIP_` options related to testing or installing (those come from shaderc and its dependencies). Also uncheck all the options which triggers testing or installing. If building for MSVC, make sure that options `LLVM_USE_CRT_DEBUG` and `LLVM_USE_CRT_RELEASE` cmake vars are set to to `MTd` and `MT` respectively.
-There's also a chance (especially on Windows) that CMake won't be able to find location of openssl automatically and you'll have to set openssl include dir and libs manually.
 
 For single-config IDEs (Code::Blocks) you'll have to manually set `CMAKE_BUILD_TYPE` to `Debug` or `Release`. `Release` is default.
 
@@ -52,11 +49,6 @@ You also have options `BUILD_EXAMPLES` and `BUILD_TOOLS` which do exactly what t
 
 For Windows MSVC required, minGW build system maintenance will be delegated to the community.
 Clang unmaintained and untested on Linux.
-
-# Linux 64bit
-
-The Code::Blocks project (`./source/Irrlicht/Irrlicht-gcc.cbp`) has only targets for a graphic display capable library.
-CMake can be used to build both targets, graphics capable and server headless.
 
 # (TO COME) Android 7.0 +
 
