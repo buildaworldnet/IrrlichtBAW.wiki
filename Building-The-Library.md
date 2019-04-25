@@ -25,12 +25,6 @@ git submodule update
 
 1. gl.h header for OpenGL (possible to obtain even on headless servers from mesa-libgl-devel)
 2. An OpenCL SDK (can get rid of it by compiling without the two OpenCL files)
-3. **FUTURE** Boost 1.67 (see below for boost dependencies)
-
-**For building without a package manager (codeblocks and CMake with `NASTY_OPENSSL_WORKAROUND`):**
-1. Have the OpenSSL include files in a directory `../openssl` relative to the repository root
-2. **FUTURE** Have the Boost install directory in `../boost` relative to the repository root
-_Or just set up the parts correctly with CMake[-gui] for the dependencies_
 
 # Future Boost Library Dependencies
 
@@ -51,6 +45,8 @@ Best to use cmake-gui.
 Run cmake-gui and, as usually, give cmake root IrrlichtBAW directory and where you want CMake to put project files. And "Configure". When CMake asks you to choose compiler/IDE, make sure to check whether there's a distinct option for 64bit mode and, if this is the case, choose this one.
 
 For single-config IDEs (Code::Blocks) you'll have to manually set `CMAKE_BUILD_TYPE` to `Debug` or `Release`. `Release` is default.
+
+**NOTE: Pre-Compiled Headers are currently broken for Linux, so use IRR_PCH=OFF**
 
 You also have options `BUILD_EXAMPLES` and `BUILD_TOOLS` which do exactly what they say. By "tools" you should currently understand just `convert2baw`.
 
