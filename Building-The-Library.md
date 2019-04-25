@@ -13,6 +13,13 @@ If you haven't cloned `recursive`ly, you can still fix that with
 git submodule init
 git submodule update
 ```
+# Required Build Tools and SDKs
+
+1. CMake (CMake-gui recommended)
+2. MSVC or GCC
+3. Vulkan SDK
+4. Perl
+5. NASM (Windows)
 
 # External Dependencies
 
