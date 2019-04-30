@@ -23,7 +23,7 @@ Long story short, you NEED git.
 2. MSVC or GCC
 3. Vulkan SDK
 4. Perl
-5. NASM (Windows)
+5. NASM
 
 # External Dependencies
 
