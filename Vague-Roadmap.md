@@ -7,17 +7,16 @@ For the 0.3.1 Release:
 
 For the 0.4 Release:
 1) Abandon Linux, MAC OS X and possibly windows device in favour in SDL2  
-2) Bounding Box culling to avoid animating/boning meshes which are guaranteed to be off-screen  
-3) Better CPU to GPU Mesh conversion modes (making sure vertex attributes are interleaved)  
-4) InstancedSkinnedMeshSceneNode with LoDs (together with a re-skin function for cpu meshes to reduce the number of bone weights per vertex)  
-9) Assimp for model format import/export which will load textures without putting them in GPU memory, this will enable multi-threading of mesh loading  
+2) Bounding Box culling to avoid animating/boning meshes which are guaranteed to be off-screen
+3) InstancedSkinnedMeshSceneNode with LoDs (together with a re-skin function for cpu meshes to reduce the number of bone weights per vertex)
+4) Finish SSE4.2 implementations of the math classes
 
 Sometime Later:
 B) C++x11 mutexes and maybe some other stuff  **HALF DONE**
 C) GPU Boning  
-D) SSE3 SIMD Dual Quaternion Class  
+D) SSE4.2 SIMD Dual Quaternion Class  
 E) Dual Quaternion Skinning  
-F) SSE3 SIMD classes used for all 2D/3D math  
+F) SSE4.2 SIMD classes used for all 2D/3D math  
 
 Version 1.0 Roadmap:  
 1) AVX/AVX2 versions of all SIMD objects 
