@@ -1,22 +1,16 @@
-**THIS INFORMATION IS BADLY OUT OF DATE DUE TO THE CMAKE WORK**
+**The documentation is badly out of date, its update is a work-in-progress.**
 
-Can be made with the script
+# For HTML Documentation
 
-https://github.com/buildaworldnet/IrrlichtBAW/blob/master/scripts/doc/irrlicht/makedocumentation.sh
+Install Doxygen 1.8 in a way so that CMake can find it with `find_package`.
 
-on Linux, and
+Enable the `IRR_BUILD_DOCS` CMake option, and if necessary run CMake configure again.
 
-https://github.com/buildaworldnet/IrrlichtBAW/blob/master/scripts/doc/irrlicht/makedocumentation.bat
+After running the CMake generate, there will be a `docs` target in your IDE or make script.
 
-on Windows.
+ the  HTML documentation will appear in the folder `./docs/htmlDocs/html/index.html` in your chosen CMake build directory.
 
-
-
-After running the HTML documentation will appear in the folder `/doctemp` in the root repository directory.
-
-The documentation is usually also available in html format in a zip file bundled with the release.
-
-**I know that...**
+# PDF and LaTeX Documentation
 
 The PDF documentation generation is not fixed yet, there's an issue for that (which you can resolve if you know doxygen)
 https://github.com/buildaworldnet/IrrlichtBAW/issues/108
