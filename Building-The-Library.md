@@ -42,7 +42,7 @@ IrrlichtBAW uses or will use the following Boost libraries:
 The maybe's depend on how xplatform and easy to operate the boost::context is, esp w.r.t. Linux, Windows and Android.
 We will not use boost::fibers as we need our own complex scheduler.
 
-# With CMake (64bit, Windows and Linux)
+# With CMake on 64bit Windows
 
 Best to use cmake-gui.
 
@@ -53,6 +53,11 @@ For single-config IDEs (Code::Blocks) you'll have to manually set `CMAKE_BUILD_T
 You also have options `BUILD_EXAMPLES` and `BUILD_TOOLS` which do exactly what they say. By "tools" you should currently understand just `convert2baw`.
 
 For Windows MSVC required, minGW build system maintenance will be delegated to the community.
+
+# With CMake on 64bit Linux
+
+Same as Windows, except that currently we have no way of setting the correct working directory for executing the examples from within the IDE (for debugging).
+
 Clang unmaintained and untested on Linux.
 
 # (TO COME) Android 7.0 +
