@@ -56,9 +56,16 @@ For Windows MSVC required, minGW build system maintenance will be delegated to t
 
 # With CMake on 64bit Linux
 
-Same as Windows, except that currently we have no way of setting the correct working directory for executing the examples from within the IDE (for debugging).
+Same as Windows, except that currently we have no way of setting the correct working directory for executing the examples from within the IDE (for debugging). If you care about this please submit an issue/PR/MR to CMake's gitlab.
 
-Clang unmaintained and untested on Linux.
+We recommend the Codelite IDE as that has a cmake-gui generator and has been tested and works relatively nice.
+
+Visual Studio Code suffers from a number of issues such as configuring the CMake every time you want to build a target and slow build times. Here are the issues:
+https://github.com/microsoft/vscode-cmake-tools/issues/771
+https://github.com/microsoft/vscode-cmake-tools/issues/772
+https://github.com/microsoft/vscode-cmake-tools/issues/773
+
+Clang toolset is unmaintained and untested on Linux.
 
 # (TO COME) Android 7.0 +
 
