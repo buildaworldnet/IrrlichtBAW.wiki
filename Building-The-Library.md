@@ -16,7 +16,9 @@ git submodule update
 But CMake config script will try to initialize submodules for you as well.
 
 Attention! Sometimes there may occour that there won't be any files in submodules directories.
-If so, you have to bring them back by using "git reset --hard" on each submodule's directory required!
+If so, you have to bring them back by using
+`git reset --hard`
+on each submodule's directory required!
 
 Long story short, you NEED git.
 
