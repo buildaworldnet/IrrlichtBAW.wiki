@@ -18,7 +18,7 @@ But CMake config script will try to initialize submodules for you as well.
 Attention! Sometimes there may occour that there won't be any files in submodules directories.
 If so, you have to bring them back by using
 `git reset --hard`
-on each submodule's directory required!
+on each submodule's directory required! Furthermore you have to `git checkout tags/glew-cmake-2.1.0` in glew directory you can find in _3rdparty/CEGUI/glew_ because of glew commiting politics. Having done it you can switch to your master/root directory and commit those changes if you want, but it isn't necessary to compile entire library.
 
 Long story short, you NEED git.
 
