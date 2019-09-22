@@ -1,6 +1,7 @@
 # API DOCUMENTATION
 
-Read here, https://github.com/buildaworldnet/IrrlichtBAW/wiki/Documentation .
+If you would like to document some files, please go there
+https://github.com/buildaworldnet/IrrlichtBAW/wiki/Documentation.
 
 # Clone
 
