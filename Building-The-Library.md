@@ -48,8 +48,8 @@ IrrlichtBAW uses or will use the following Boost libraries:
 The maybe's depend on how xplatform and easy to operate the boost::context is, esp w.r.t. Linux, Windows and Android.
 We will not use boost::fibers as we need our own complex scheduler.
 
-# Before building library, **important**!
-Having x64 project opened the solution still uses 32 bit compiler exe and cannot allocate **more than 4G of memory**, therefore irrbaw is unbuildable. Furthermore Visual Studio doesn't provide any option to change that. Because of that you have to manually modify **.vcxproj xml** and add `<PreferredToolArchitecture>x64</PreferredToolArchitecture>` to _PropertyGroup nodes_. Having done it 64 bit cl.exe binary usage will be assured. When u get this problem, don't bother with editing all the **.vcxproj**s, it will probably only matter while building the engine. If you know a way to make cmake generating **.vcxproj**s already having those changes that will solve the issue, it will be great if you let us know about it:)
+# Before building library, **important**! (concerns Visual Studio only)
+Having x64 project opened the solution still uses 32 bit compiler exe and cannot allocate **more than 4G of memory**, therefore irrbaw is unbuildable. Furthermore Visual Studio doesn't provide any option to change that. Because of that you have to manually modify **.vcxproj xml** and add `<PreferredToolArchitecture>x64</PreferredToolArchitecture>` to `PropertyGroup` nodes. Having it done, 64bit cl.exe binary usage will be assured. When u get this problem, don't bother with editing all the **.vcxproj**s, it will probably only matter while building the engine (edit just vcxproj of the engine). If you know a way to make cmake generating **.vcxproj**s already having those changes that will solve the issue, it will be great if you let us know about it:)
 
 # With CMake on 64bit Windows
 
