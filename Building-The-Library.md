@@ -48,8 +48,8 @@ IrrlichtBAW uses or will use the following Boost libraries:
 The maybe's depend on how xplatform and easy to operate the boost::context is, esp w.r.t. Linux, Windows and Android.
 We will not use boost::fibers as we need our own complex scheduler.
 
-# Before building library, **important**! (concerns Visual Studio only)
-Having x64 project opened the solution still uses 32 bit compiler exe and cannot allocate **more than 4G of memory**, therefore irrbaw is unbuildable. Furthermore Visual Studio doesn't provide any option to change that. Because of that you have to manually modify **.vcxproj xml** and add `<PreferredToolArchitecture>x64</PreferredToolArchitecture>` to `PropertyGroup` nodes. Pay attention that cmake generates a standard `PropertyGroup` node, but it isn't enough, because you need to put it into the target where building type is directly specified. It should look like bellow for example:
+# Consider CMake and Visual Studio version, **important**! (concerns Visual Studio only)
+Make sure you have installed the latest version of Visual Studio and CMake. Within older versions sometimes there may occour that Visual Studio outputs an error associated with compiler heap space. If you don't get any error, just skip the point. It's because having x64 project opened the solution still uses 32 bit compiler exe and cannot allocate **more than 4G of memory**, therefore irrbaw is unbuildable. Furthermore Visual Studio doesn't provide any option to change that. Because of that you have to manually modify **.vcxproj xml** and add `<PreferredToolArchitecture>x64</PreferredToolArchitecture>` to `PropertyGroup` nodes. Pay attention that cmake generates a standard `PropertyGroup` node, but it isn't enough, because you need to put it into the target where building type is directly specified. It should look like bellow for example:
 
 `<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">`
 `<PreferredToolArchitecture>x64</PreferredToolArchitecture>`
