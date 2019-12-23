@@ -50,13 +50,14 @@ We will not use boost::fibers as we need our own complex scheduler.
 
 # Consider CMake and Visual Studio version, **important**! (concerns Visual Studio only)
 Make sure you have installed the latest version of Visual Studio and CMake. Within older versions sometimes there may occour that Visual Studio outputs an error associated with compiler heap space. If you don't get any error, just skip the point. It's because having x64 project opened the solution still uses 32 bit compiler exe and cannot allocate **more than 4G of memory**, therefore irrbaw is unbuildable. Furthermore Visual Studio doesn't provide any option to change that. Because of that you have to manually modify **.vcxproj xml** and add `<PreferredToolArchitecture>x64</PreferredToolArchitecture>` to `PropertyGroup` nodes. Pay attention that cmake generates a standard `PropertyGroup` node, but it isn't enough, because you need to put it into the target where building type is directly specified. It should look like bellow for example:
-
-`<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">`
-`<PreferredToolArchitecture>x64</PreferredToolArchitecture>`
-`<ConfigurationType>StaticLibrary</ConfigurationType>`
-`<CharacterSet>MultiByte</CharacterSet>`
-`<PlatformToolset>v142</PlatformToolset>`
-`</PropertyGroup>`
+```
+<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+</PropertyGroup>
+```
 
 Current example above shows Release mode, but you should consider Debug as well.
 Having it done, 64bit cl.exe binary usage will be assured. When u get this problem, don't bother with editing all the **.vcxproj**s. It will probably only matter while building the engine, so the only thing you have to do is edit that **.vcxproj** you actually use - **Irrlicht.vcxproj** for instance and that's it. If you know a way to make cmake generating **.vcxproj**s already having those changes that will solve the issue, it will be great if you let us know about it:)
