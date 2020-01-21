@@ -27,6 +27,20 @@ set(BUILD_TESTING OFF)
 
 The reason for that is we have to pass those variables to the new submodule's CMake, but we have to consider it could override those, so we save them to `_OLD_BUILD_xxx`.
 
+Look at the openEXR submodule for a while. You may see something similar to
+
+```
+set(PYILMBASE_ENABLE OFF CACHE STRING "" FORCE)
+set(OPENEXR_BUILD_UTILS OFF CACHE STRING "" FORCE)
+set(OPENEXR_VIEWERS_ENABLE OFF CACHE STRING "" FORCE)
+```
+
+What it does is ensuring those variables provided by OpenEXR submodule will be unset. Pay attention that
+we are forcing it, and furthermore those variables aren't treated as local variables. So if you were to
+unset some variables provided by another submodule, `test` though - you have to deal with them like mentioned.
+
+https://cmake.org/cmake/help/v3.0/command/set.html in `* Variable types in CMake *`
+
 Having done it, add your directory `add_subdirectory(test test EXCLUDE_FROM_ALL)`
 If you don't know what it does, look at https://cmake.org/cmake/help/v3.0/command/add_subdirectory.html
 
