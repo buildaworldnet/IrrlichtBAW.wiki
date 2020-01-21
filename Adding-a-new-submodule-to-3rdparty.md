@@ -10,7 +10,11 @@ So switch to `3rdparty` directory and create one, eg. `test`. Having done it, sw
 ## 3rdparty/CMakeLists.txt ##
 
 At the beginning switch to `3rdparty/CMakeLists.txt`. Find a section where all `update_git_submodule` are and
-update your submodule as well - type update_git_submodule(./test). Remember, `test` is a name of directory created in section above.
+update your submodule as well - type: 
+
+`update_git_submodule(./test)` 
+
+Remember, `test` is a name of directory created in section above.
 
 In next step we will be adding a directory to CMake project. Choose appropriate place where you will type `#test` to make it easier to read. Bellow it you will be setting basic CMake variables overriding library settings to pass them to the submodule before adding it as directory to the main project. To do it, type:
 
