@@ -59,7 +59,7 @@ option(_IRR_COMPILE_WITH_STL_LOADER_ "Compile with STL Loader" ON)
 option(_IRR_COMPILE_WITH_STL_WRITER_ "Compile with STL Writer" ON)
 ```
 
-The example considers STL loader and writer, where options string are `Compile with STL Loader/Writer", and the default variables of those are true - **on**. For more information about `option`, look at: https://cmake.org/cmake/help/v3.13/command/option.html
+The example considers STL loader and writer, where options string are `Compile with STL Loader/Writer`, and the default variables of those are true - **on**. For more information about `option`, look at: https://cmake.org/cmake/help/v3.13/command/option.html
 
 If it doesn't, you can leave it alone and do nothing.
 
