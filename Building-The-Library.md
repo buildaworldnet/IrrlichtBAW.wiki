@@ -30,6 +30,7 @@ Long story short, you NEED git.
 3. Vulkan SDK
 4. Perl
 5. NASM
+6. Python 2.7 or later
 
 # External Dependencies
 
