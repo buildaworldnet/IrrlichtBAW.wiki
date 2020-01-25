@@ -43,6 +43,22 @@ What it does is ensuring those variables provided by OpenEXR submodule will be u
 
 https://cmake.org/cmake/help/v3.0/command/set.html in `* Variable types in CMake *`
 
+Look also at Zlib submodule, you will see:
+
+```
+get_target_property(ZLIB_BINARY_DIR zlibstatic "BINARY_DIR")
+get_target_property(ZLIB_NAME zlibstatic "NAME")
+get_target_property(ZLIB_DEBUG_POSTFIX zlibstatic "DEBUG_POSTFIX")
+```
+
+As you may see, sometimes you will have to get some proporties from a submodule. After getting those proporties, you can used passed varibales to `get_target_property` to use them for various stuff, setting library path for instance.
+
+`set(ZLIB_LIBRARY_DEBUG "${ZLIB_BINARY_DIR}/Debug/${CMAKE_STATIC_LIBRARY_PREFIX}${ZLIB_NAME}${ZLIB_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}" CACHE STRING "" FORCE)`
+
+Those variables are used in an example above to provide properly Zlib debug library path.
+
+For more information about `get_target_property`, see: https://cmake.org/cmake/help/v3.12/command/get_target_property.html
+
 Having done it, add your directory `add_subdirectory(test test EXCLUDE_FROM_ALL)`
 If you don't know what it does, look at: https://cmake.org/cmake/help/v3.0/command/add_subdirectory.html
 
