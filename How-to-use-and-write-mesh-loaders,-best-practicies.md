@@ -22,15 +22,15 @@ Next step is to provided parameters that will be used for loading purpose to spe
 
 `asset::IAssetLoader::SAssetLoadParams loadingParams;`
 
-Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so a default options will be in use. Remember that Assets are always loaded as _bundle_ (set of same type Assets), not as a single Asset! Type:
+Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so default options will be in use. Remember that Assets are always loaded as a _bundle_ (set of same type Assets), not as a single Asset! Type:
 
 `auto meshes_bundle = am->getAsset("../../media/sponza/sponza.obj", loadingParams);`
 
-It may occour loaded Asset bundle is empty, so you should provide a function checking where there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty. Type (it isn't necessary though):
+It may occour the loaded Asset bundle is empty, so you should provide a function checking whether there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty. Type (it isn't necessary though):
 
 `assert(!meshes_bundle.isEmpty());`
 
-Now we shound pull our Asset knowing where it is placed in bundle. For loaders forced to load always single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. Type:
+Now we shound pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. Type:
  
 ```
 auto mesh = meshes_bundle.getContents().first[0];
