@@ -43,4 +43,197 @@ Instead of casting it explicitly, you can use `IAsset::castDown<asset::ICPUMesh>
 
 # Writing a loader
 
-// TODO
+/// TODO - correct all bellow
+
+
+## Split your Loaders
+
+Look at `COBJMeshFileLoader` that loads textures from materials specified in an _.mtl_ file. You should have 3+ loaders for it:
+
+- OBJ loader that only reads _.obj_ produces an asset::ICPUMesh necessarily invokes an MTL loader
+- MTL loader that only reads _.mtl_ files and produces (or returns) a half-filled `asset::ICPURenderpassIndependentPipeline` (that OBJ can modify slightly for raster and vertex input parameters), naturally it invokes image loaders for needed textures.
+- Texture loaders for _PNG_, _JPEG_, etc.
+
+## If something cannot be passed within the returned asset bundle, use metadata to communicate between loaders
+
+`COBJMeshFileLoader` mentioned earlier will probably want to know the material parameters that go with an _MTL_ pipeline, but a pipeline does not include the actual parameters used such as **push constants** or **descriptor sets** only the _layouts_ (generic material definition, not specific).
+
+So the specific material definitions should come in the MTL-specific-metadata-derived-class that `COBJMeshFileLoader` could use.
+
+## Share `ICPUDescriptorSetLayout` as much as possible
+
+You can over-declare descriptor set layouts, i.e. a set that has every single resource and more that a shader could use (all the textures, all the buffers for all shader types).
+
+It's completely okay to have a descriptor in a set that is not used by the shader (not the other way round), and it's okay not to populate a descriptor set binding that was specified in the layout as long as it's not statically used by the shader (dead code).
+
+This helps the engine do less strenous resource rebinds (see Vulkan pipeline compatibility rules).
+
+## Don't create copious amount of shaders, use Ubershader whenever possible
+
+Most formats such as _STL_, _PLY_, _OBJ_ and even _glTF_ declare a very limited set of materials.
+
+You **will** find that instead of creating a new `ICPUSpecializedShader` for every single new `ICPURenderpassIndependentPipeline`, it would make much more sense to create the few `ICPUSpecializedShaders` and even `ICPUDescriptorSetLayout` as well as pipeline layouts in the constructor of the loader and cache them under a special path (similar to GLSL built-in includes) in the asset manager cache (then remove upon loader destruction).
+
+You should be aiming to use as few `ICPUShader` as possible, and have them compile to SPIR-V, there isn't really a reason to not generate all the `ICPUShaders` you are going to use in the constructor of the pipeline loader.
+
+## Only time when you can use/generate distinct ICPUShader objects (and DescriptorSetLayouts)
+
+Only when specialization constants cannot achieve the material, examples:
+
+- different shader in-out blocks (vertex inputs, shader in-out blocks, fragment color outputs)
+- types of variables/descriptors or declarations (especially structs) need to change
+when you have a reason to save on descriptor set bindings
+(2 and 3 apply to descriptor set layouts)
+
+Normally you can declare all the bindings you'll need for all descriptors, then if specialization constant disables their use, they can remain both in the unspecified in the layout and unpopulated in the set.
+
+**Note**: when you have different vertex inputs or fragment outputs, you need a separate shader only when the shader-format changes, not the API. So you can still use the same shader if you change from `EF_R32G32_SFLOAT` to `EF_R8G8_UNORM`, because the input/output on the shader side is still a `vec2`. However if you change between `SFLOAT/UNORM/SNORM` and `INT` and `UINT`, then you'd have a problem because declaration goes from `vecN` to `ivecN` to `uvecN` in the GLSL.
+
+## When Uber Shader is cheap
+
+When you can pass the argument to an `if` or `switch` as a single push_constant or UBO (bit extraction allowed).
+
+Note that switching between materials implemented via uber-shader does not cause unused descriptors to not be statically-used unlike implementing it via separate shader specializations. **So the descriptor in the layout will have to be populated if only a flow-control-statement dependent on a push constant or UBO guards its usage.** This might be undesireable especially for large buffers or textures as they might waste GPU cache, so sometimes specializing via separate specializations or even `ICPUShader`s is acceptable.
+
+## Examples
+
+- STL normal attribute plus optional color attribute so it would be logical to only create two vertex + fragment shader pair + descriptor layout and pipeline layout (one with per-vertex color, one without), even the pipeline you'd be returning could only come in two variants (not many parameters could change).
+
+- OBJ only defines 10 illumination models, some of which we can't support out of the box (raytracing and similar) so there will probably only be a few permutations. You could collapse some of the permutations through the use of an uber-shader, the rest could be dealt with specialization constants. However OBJ vertex attributes may change (mostly presence, format irrelevant) so a few separate shaders may be needed. All in all, all the shaders and possibly even specializations + layouts can be precomputed for MTL/OBJ.
+
+- BAW format allows to serialize everything without limits, so nothing can be precomputed.
+
+## Use the Engines Built-in GLSL Headers
+
+We want to avoid redefinitions of Frensel, GGX, Smith, etc. functions that we've already developed (for the BRDF explorer and others). Use the _built-in_ headers!
+
+If you need some functions or formulae, then **make a built-in GLSL header with them and check with @devshgraphicsprogramming if it can be added to the engine core (outside and before the loader, GLSL code shared with all)**, we want as **many GLSL headers in the engine core as possible**.
+
+Even if it can't go into engine core, split out the common parts of your shaders into built-in includes, and register the built-in includes with the engine in the AssetLoader's constructor!
+
+
+
+## Follow a standardized GLSL program structure
+
+### Preprocessor Guard Everything
+
+You want to guard every single function definition and descriptor set declaration with something akin to a header guard.
+
+```
+#ifndef _FRAG_OUTPUT_DEFINED_
+#define _FRAG_OUTPUT_DEFINED_
+layout(location=0) out vec4 color;
+#endif
+
+#ifndef _FRAG_MAIN_DEFINED_
+#define _FRAG_MAIN_DEFINED_
+void main()
+{
+   BSDFIsotropicParams parameters;
+   ... // generate parameters from lightPos, cameraPos and tangent-space
+   Spectrum output = bsdf_eval(parameters);
+   color = output.value;
+}
+#endif
+```
+
+Then by appending the appropriate forward declaration with the same guard, and postpending a definition, the programmer could override your shader's functions, just like this.
+
+Append:
+
+```
+#define _FRAG_OUTPUT_DEFINED_
+layout(location=0) out uint color;
+#define _FRAG_MAIN_DEFINED_
+void main();
+```
+
+Postpend:
+
+```
+void main()
+{
+   color = packUnorm4x8(vec4(1.0,0.0,0.0,0.0));
+}
+```
+
+### Every shader needs 3 BSDF functions
+
+```
+#ifndef _BSDF_DEFINED_
+#define _BSDF_DEFINED_
+
+// provides `BSDFIsotropicParams`, `BSDFAnisotropicParams`, `BSDFSample` and associated functions like `calc
+#include "irr/builtin/glsl/bsdf/common.h"
+
+// Spectrum can be exchanged to a float for monochrome
+#define Spectrum vec3
+
+//! This is the function that evaluates the BSDF for specific view and observer direction
+// params can be either BSDFIsotropicParams or BSDFAnisotropicParams 
+Spectrum bsdf_cos_eval(in BSDFIsotropicParams params)
+{
+...
+}
+
+//! generates a incoming light sample position given a random number in [0,1]^2 + returns a probability of the sample being generated (ideally distributed exactly according to bsdf_cos_eval)
+BSDFSample bsdf_cos_gen_sample(in vec2 _sample)
+{
+...
+}
+
+//! returns bsdf_cos_eval/Probability_of(bsdf_cos_gen_sample) but without numerical issues
+Spectrum bsdf_cos_sample_eval(out vec3 L, in ViewSurfaceInteraction interaction, in vec2 _sample)
+{
+   // sample evil implementation (0 div 0 possible and bad efficiency)
+   BSDFSample _sample = bsdf_cos_gen_sample(smpl);
+   L = _sample.L;
+   return bsdf_cos_eval(calcBSDFIsotropicParams(interaction,_sample.L))/_sample.probability;
+}
+
+#endif
+```
+
+See #384 (comment) for what that common.glsl could look like.
+
+### Do not try to implement lighting in your asset's shaders!
+
+Lighting (deferred, GI, forward, direct, shadowing, etc.) is the job of the renderer/programmer who knows what they are doing.
+
+The material shaders shall provide **BSDF and Importance Sampling Functions Only**.
+
+Default shader should visualize a simple non shadowed point-light of constant-world-space-intensity positioned at the eye/camera (like current example nr. 5 etc.).
+
+If you know that your material is intended to be transparent, you can enable blending (additive or overlay/`ONE_MINUS_SRC_ALPHA`), I prefer precomputed RGB blend function (so you already multiply source_rgb by source_alpha in the shader).
+
+**Corollary**, the fragment shader will always output a single `vec4` color.
+
+For the benefit of mirror/conductor materials, environment map lighting / IBL is allowed.
+
+So your shader for all loaders will most probably be:
+
+```
+#ifndef _FRAG_MAIN_DEFINED_
+#define _FRAG_MAIN_DEFINED_
+void main()
+{
+   BSDFIsotropicParams parameters;
+   // your BSDFSample is direction towards light (camera)
+   ... // generate parameters from lightPos, cameraPos, viewDir and tangent-space
+
+   // might be inf by chance
+   vec3 totalColor = bsdf_eval(parameters);
+
+   if (specContantUsingIBL)
+   {
+      for (uint i=0u; i<specConstantMaxIBLSamples; i++)
+      {
+         vec2 _sample2d = gen_2d_sample(i);
+         totalColor += bsdf_cos_sample_eval(tspaceViewDir,_sample2d);
+      }
+   }
+
+   color = totalColor;
+}
+#endif
+```
