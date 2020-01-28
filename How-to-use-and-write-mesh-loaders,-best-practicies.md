@@ -43,8 +43,21 @@ Instead of casting it explicitly, you can use `IAsset::castDown<asset::ICPUMesh>
 
 # Writing a loader
 
-/// TODO - correct all bellow
+Before you will be able to start handling data in your loader, you have to at least override some functions provided by `IAssetWriter`. These are:
 
+- `virtual bool isALoadableFileFormat(io::IReadFile* _file) const = 0;`
+- `virtual const char** getAssociatedFileExtensions() const = 0;`
+- `virtual SAssetBundle loadAsset(io::IReadFile* _file, const SAssetLoadParams& _params, IAssetLoaderOverride* _override = nullptr, uint32_t _hierarchyLevel = 0u) = 0;`
+
+So you need to check signature of file in `isALoadableFileFormat`, because the manger can exclude a file that is invalid without reading whole data included in it. You also need to put available extensions a loader can handle in `getAssociatedFileExtensions`. Finally, you should define `loadAsset` function where you will contain all stuff such as private functions encapsulating your implementation of loading data and handle loading at last.
+
+Open an any loader to see how those functions may look like in it's implementation.
+
+
+
+# Best practicies
+
+/// TODO - correct all bellow
 
 ## Split your Loaders
 
