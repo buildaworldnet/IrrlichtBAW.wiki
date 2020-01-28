@@ -10,7 +10,7 @@ There are two ways of creating and preparing an Asset. You can create it _by you
 
 ## Loaders usage
 
-To get started you have to consider there is a _device_ you can use to get a video driver, scene manager and Asset manager. A device is a properly created `irr::core::smart_refctd_ptr<irr::IrrlichtDevice>`;
+To get started you have to consider there is a _device_ you can use to get a video driver, scene manager and Asset manager. A device is a properly created `irr::core::smart_refctd_ptr<irr::IrrlichtDevice>`
 
 ```
 auto* driver = device->getVideoDriver();
