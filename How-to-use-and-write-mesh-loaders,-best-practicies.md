@@ -22,7 +22,7 @@ Next step is to provided parameters that will be used for loading purpose to spe
 
 `asset::IAssetLoader::SAssetLoadParams loadingParams;`
 
-Having done it, you can execute a functions returning Assets. Remember that Assets are always loaded as _bundle_ (set of same type Assets), not as a single Asset! Type:
+Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so a default options will be in use. Remember that Assets are always loaded as _bundle_ (set of same type Assets), not as a single Asset! Type:
 
 `auto meshes_bundle = am->getAsset("../../media/sponza/sponza.obj", loadingParams);`
 
