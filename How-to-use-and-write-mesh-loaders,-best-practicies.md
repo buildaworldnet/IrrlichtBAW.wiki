@@ -43,7 +43,7 @@ Instead of casting it explicitly, you can use `IAsset::castDown<asset::ICPUMesh>
 
 # Writing a loader
 
-Before you will be able to start handling data in your loader, you have to at least override some functions provided by `IAssetWriter`. These are:
+Before you will be able to start handling data in your loader, you have to at least override some functions derived from `IAssetLoader`. These are:
 
 - `virtual bool isALoadableFileFormat(io::IReadFile* _file) const = 0;`
 - `virtual const char** getAssociatedFileExtensions() const = 0;`
