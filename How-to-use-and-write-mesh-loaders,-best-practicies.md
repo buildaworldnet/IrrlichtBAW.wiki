@@ -18,19 +18,19 @@ auto* smgr = device->getSceneManager();
 auto* am = device->getAssetManager();
 ```
 
-Next step is to provided parameters that will be used for loading purpose to specify and force some options used for loading process. Type:
+Next step is to provided parameters that will be used for loading purpose to specify and force some options used for loading process.
 
 `asset::IAssetLoader::SAssetLoadParams loadingParams;`
 
-Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so default options will be in use. Remember that Assets are always loaded as a _bundle_ (set of same type Assets), not as a single Asset! Type:
+Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so default options will be in use. Remember that Assets are always loaded as a _bundle_ (set of same type Assets), not as a single Asset!
 
 `auto meshes_bundle = am->getAsset("../../media/sponza/sponza.obj", loadingParams);`
 
-It may occour the loaded Asset bundle is empty, so you should provide a function checking whether there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty. Type (it isn't necessary though):
+It may occour the loaded Asset bundle is empty, so you should provide a function checking whether there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty, but it isn't necessary though.
 
 `assert(!meshes_bundle.isEmpty());`
 
-Now we shound pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. Type:
+Now we shound pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. 
  
 ```
 auto mesh = meshes_bundle.getContents().first[0];
@@ -43,7 +43,7 @@ Instead of casting it explicitly, you can use `IAsset::castDown<asset::ICPUMesh>
 
 # Writing a loader
 
-Before you will be able to start handling data in your loader, you have to at least override some functions derived from `IAssetLoader`. These are:
+Before you will be able to start handling data in your loader, you have to at least override some functions derived from `IAssetLoader`.
 
 - `virtual bool isALoadableFileFormat(io::IReadFile* _file) const = 0;`
 - `virtual const char** getAssociatedFileExtensions() const = 0;`
@@ -58,6 +58,18 @@ Open an any loader to see how those functions may look like in it's implementati
 # Best practicies
 
 /// TODO - correct all bellow
+
+## Use `SContext` struct!
+
+If you evere had to use member variables while loading - store them in a predefined struct called `SContext`. It's due to multithreading purposes.
+
+## Use `IAssetLoaderOverride` as much as possible
+
+It is a class for user to override functions to facilitate changing the way assets are loaded. You can use it to get a file name though, but important is that many behaviours may be overridden.
+
+## Load dependent Assets via `IAssetLoader::interm_getAssetInHierarchy`
+
+You can use it for pulling _dependent_ Assets like textures for a model by specifing hierarchy level. For more information about hierarchy levels, read Irrlicht's documentation.
 
 ## Split your Loaders
 
