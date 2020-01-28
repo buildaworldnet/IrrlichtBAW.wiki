@@ -162,7 +162,7 @@ void main()
 #endif
 ```
 
-Then by appending the appropriate forward declaration with the same guard, and postpending a definition, the programmer could override your shader's functions, just like this.
+Then by prepending the appropriate forward declaration with the same guard, and appending a definition, the programmer could override your shader's functions, just like this.
 
 Append:
 
