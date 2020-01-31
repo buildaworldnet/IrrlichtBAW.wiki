@@ -17,17 +17,19 @@ The BaW file looks like bellow:
 
 Where Header looks like:
 
-* 256bit header which consists of `HEADER_STRING` and the file version 
+* 256bit header which consists of `HEADER_STRING` ("IrrlichtBaW BinaryFile") and the file version 
 * Number of Blobs
 * 128bit Initialization Vector used for block based encryption
 * A fake-sized array of offsets for indexing Blobs
 
 ### Layout in memory
 
+```
 {FileHeaderVN}
 {Table Of Offsets To Blob Contents}
 {Blob Headers}
 {Blob Contents}
+```
 
 Where `FileHeaderVN` is _sizeof(FileHeaderVN) - sizeof(uint32_t)_. The `sizeof(uint32_t)` is just a fake array mentioned above - for indexing Blobs. `VN` postfix means _version_. Blob Headers are separated with Blob Contents because Blob Contents may be compressed, or encrypted, so per-blob-header needs to be apart separately from the contents. It allows to  read headers without decryption or decompression. Significant thing to remember is read **offset in Table Of Offsets is relative to file position**.  
 
