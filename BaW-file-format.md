@@ -33,4 +33,18 @@ Where Header looks like:
 
 Where `FileHeaderVN` is _sizeof(FileHeaderVN) - sizeof(uint32_t)_. The `sizeof(uint32_t)` is just a fake array mentioned above - for indexing Blobs. `VN` postfix means _version_. Blob Headers are separated with Blob Contents because Blob Contents may be compressed, or encrypted, so per-blob-header needs to be apart separately from the contents. It allows to  read headers without decryption or decompression. Significant thing to remember is read **offset in Table Of Offsets is relative to file position**.  
 
+## Backwards compatibility
+
+As mentioned, the Writer will need to handle file with the latest version. In the loader case, you can load any file with _X_ version. Loader will be converting file with version _X_ to the latest version. Because of that, some functions will have to be provided by a user, because there must be known ways to convert a file starting from _X_ version to the latest used. So imagine that one of your Assets has changed itself and a one new member has been added to it. You have to for instance provide a function preparing a final size for such a Blob that will be created basing on the Asset. In case where you load _previous_ version file, where there was no such a member, you will have to provide a constructor that will create an Asset with the _newer_ one version of Asset and fill a member with a default value for example. Due to new version, and so new member, you will have to create a new function mentioned earlier to calculate new size of Blob though. Because everything you do with BaW format usage is versioned, you have to provide new ones functions changing the Version `using`/`typedef`. If there is something that has been deleted in newer versions, you have to put it to `legacy` section that has been created for those Blobs/Functions that are needed to handle older version.
+
+## Versioning the BaW
+
 // TODO
+
+## Legacy section
+
+# Examples
+
+// TODO
+
+// More info - TODO
