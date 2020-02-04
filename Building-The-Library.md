@@ -25,12 +25,17 @@ Long story short, you NEED git.
 
 # Required Build Tools and SDKs
 
+## Vanilla Build (most extensions disabled)
 1. CMake (CMake-gui recommended)
 2. MSVC or GCC
 3. Vulkan SDK
 4. Perl
 5. NASM
 6. Python 2.7 or later
+
+## OptiX Build
+1. CUDA Toolkit (https://developer.nvidia.com/cuda-downloads)
+2. OptiX SDK (https://developer.nvidia.com/designworks/optix/download)
 
 # External Dependencies
 
