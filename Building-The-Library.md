@@ -33,9 +33,21 @@ Long story short, you NEED git.
 5. NASM
 6. Python 2.7 or later
 
-## OptiX Build
+## CUDA Build
+
+**WARNING: Because CUDA needs its own version the GeForce (Quadro or Tesla) Driver, its often a few minor versions behind your automatically updated Windows driver, the install will fail even if it prompts you to agree to installing an older driver. So basically first remove your driver, then install CUDA SDK**
+
 1. CUDA Toolkit (https://developer.nvidia.com/cuda-downloads)
-2. OptiX SDK (https://developer.nvidia.com/designworks/optix/download)
+
+**CMAKE WARNING: On Windows CMake has trouble finding new packages installed after CMake, so its the perfect time to visit cmake.org and check for a new version installer after installing CUDA SDK.**
+
+_Note : Because CUDA hijacks your C++ compiler, its best that you don't use the `IRR_BUILD_WITH_CUDA` CMake option unless necessary, overall it may lead to the library and extensions being compiled with wrong (sub-par) optimization and tuning flags, as well as a lower version of the C++ standard (c++20 is currently on the horizon, IrrlichtBaW wants to move to C++17 for the filesystem stuff, and CUDA 10.1 only supports C++14).
+
+You can also thank NVidia for making the CUDA SDK a whole whopping 2.5 GB on Windows._
+
+## OptiX Build (see CUDA  Build First)
+
+1. OptiX SDK (https://developer.nvidia.com/designworks/optix/download)
 
 # External Dependencies
 
