@@ -35,6 +35,8 @@ Long story short, you NEED git.
 
 ## CUDA Build
 
+**IMPORTANT: IrrlichtBaW only supports CUDA interop using the Driver API not the Runtime API.**
+
 **WARNING: Because CUDA needs its own version the GeForce (Quadro or Tesla) Driver, its often a few minor versions behind your automatically updated Windows driver, the install will fail even if it prompts you to agree to installing an older driver. So basically first remove your driver, then install CUDA SDK**
 
 1. CUDA Toolkit (https://developer.nvidia.com/cuda-downloads)
