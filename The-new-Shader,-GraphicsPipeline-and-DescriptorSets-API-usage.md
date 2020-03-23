@@ -10,7 +10,7 @@ First of all, we have to provide `ICPUImageView` Asset, so if you have `ICPUImag
 
 To make your textures (`ICPUImageView`) or descriptors available for a shader, you have to _bind_ them in appriopriate way, but to be able to _bind_ them, you have to handle the descriptor set - `ICPUDescriptorSet`. To create `ICPUDescriptorSet` you need to create it's _layout_ first. The _layout_ tells the user which descriptor types are in certain bindings in a set, but they doesn't tell you which descriptors they are directly, because it is a descriptor set task to inform about it - `ICPUDescriptorSetLayout`. Remember that while binding a _descriptor set_ to **N** number (index), it has to have a compatible _layout_ with a _description set layout_ which is being used in _pipeline layout_ a pipeline under **N** number (index) is currently using. 
 
-Actually all you need to perform to render you first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API---displaying-images-on-screen-example-in-a-pill
+Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API---displaying-images-on-screen-example-in-a-pill
  
 # Precise terminology description 
 
