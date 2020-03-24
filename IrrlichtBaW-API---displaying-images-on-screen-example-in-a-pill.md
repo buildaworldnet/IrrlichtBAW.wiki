@@ -8,7 +8,7 @@ Switching to an engine requires you to expand knowledge about it's operation and
 
 ## Initialization and basic stuff
 
-Let's get started. First of all you have to create a logical device - **IrrlichDevice**. A device provides many useful high-level objects. Thanks to them you can for instance manipulate a scene, manage your assets and handle file system or log useful messages. To create it you have to provide SIrrlichtCreationParameters object holding some specific initialization information about driver being used, size of window, stencil buffer or depth buffer.
+Let's get started. First of all you have to create a logical device - **IrrlichDevice**. A device provides many useful high-level objects. Thanks to them you can for instance manipulate a scene, manage your assets and handle file system or log useful messages. To create it you have to provide **SIrrlichtCreationParameters** object holding some specific initialization information about driver being used, size of window, stencil buffer or depth buffer.
 
 ```C++
 irr::SIrrlichtCreationParameters params;
@@ -37,13 +37,13 @@ Before we begin with stuff assocciated with pipelines and descriptor sets, we wi
 
 ```C++
 asset::IAssetLoader::SAssetLoadParams loadingParams;
-auto images_bundle = am->getAsset("../../media/color_space_test/R8G8B8A8_1.png", loadingParams);
+auto images_bundle = assetManager->getAsset("../../media/color_space_test/R8G8B8A8_1.png", loadingParams);
 assert(!images_bundle.isEmpty());
 auto image = images_bundle.getContents().first[0];
 auto image_raw = static_cast<asset::ICPUImage*>(image.get());
 ```
 
-Remember that loaders return a bundle. It's desired when your asset loader handles a file containing data you can get many assets of same type from. Because we are pretty sure that in our case only one asset will be returned, we fetch it by specyfing 0 index in _contents_ call. Note that we extra use `.first` at the call - that's because _contents_ holds the beginning of assets bundle as first member and the end of assets bundle as second member.
+Remember that loaders return a bundle. It's desired when your asset loader handles a file containing data you can get many assets of same type from. Because we are pretty sure that in our case only one asset will be returned, we fetch it by specifying 0 index in _contents_ call. Note that we extra use `.first` at the call - that's because _contents_ holds the beginning of assets bundle as first member and the end of assets bundle as second member.
 
 Once image asset is ready, we can start creating it's view - **ICPUImageView**, to finally create **IGPUImageView** that is our first step to success. To create an image view, we need to provide it's creation parameters struct **ICPUImageView::SCreationParams** holding information about subresource range, type of a view and an image itself.
 
@@ -83,7 +83,7 @@ We specify we will be using one image sampler attached to binding at 0 index in 
 
 ```C++
 auto descriptorSetLayout = driver->createGPUDescriptorSetLayout(&binding,&binding+1u);
-auto pipelineLayout = driver>createGPUPipelineLayout(nullptr,nullptr,core::smart_refctd_ptr(descriptorSetLayout),nullptr,nullptr,nullptr);
+auto pipelineLayout = driver->createGPUPipelineLayout(nullptr,nullptr,core::smart_refctd_ptr(descriptorSetLayout),nullptr,nullptr,nullptr);
 ```
 
 Take a look how many `nullptr` has been put into function call. We have skipped push constant ranges since we won't be using it and specified only one of 4 available descriptor layouts - it's enough for our destination. As I wrote above about layout "rule", having pipeline layout created - we will create a pipeline holding many useful graphics parameters and stuff such as shaders, vertex input parameters, blending parameters, rasterization parameters or primitive assembly parameters and more. First we fill focus on shaders. We will fetch default ones to see how to use caching system.
@@ -97,7 +97,7 @@ const IAsset::E_TYPE types[] { IAsset::E_TYPE::ET_SPECIALIZED_SHADER, IAsset::E_
 auto vertexShader = core::smart_refctd_ptr<ICPUSpecializedShader>();
 auto fragmentShader = core::smart_refctd_ptr<ICPUSpecializedShader>();
 
-auto bundle = assetManager->findAssets(cacheKey.c_str(), types);
+auto bundle = assetManager->findAssets(cacheKey.data(), types);
 
 auto refCountedBundle =
 {
@@ -168,9 +168,8 @@ gpuMeshBuffer->setInstanceCount(1u);
 Having done all above we are ready to go further and render the image. We will begin with creating new frame buffer attaching to it color attachment with 0 index.
 
 ```C++
-auto framebuffer = driver->addFrameBuffer();
-framebuffer->attach(video::EFAP_COLOR_ATTACHMENT0, std::move(gpuImageView));
-}
+auto frameBuffer = driver->addFrameBuffer();
+frameBuffer->attach(video::EFAP_COLOR_ATTACHMENT0, std::move(gpuImageView));
 ```
 
 // TODO describe
@@ -181,7 +180,7 @@ We need to....
 auto descriptorSet = driver->createGPUDescriptorSet(core::smart_refctd_ptr(descriptorSetLayout));
 
 IGPUDescriptorSet::SDescriptorInfo info;
-info.desc = std::move(inTex);
+info.desc = std::move(inTex); /// TODO it wont work
 ISampler::SParams samplerParams = {ISampler::ETC_CLAMP_TO_EDGE,ISampler::ETC_CLAMP_TO_EDGE,ISampler::ETC_CLAMP_TO_EDGE,ISampler::ETBC_FLOAT_OPAQUE_BLACK,ISampler::ETF_LINEAR,ISampler::ETF_LINEAR,ISampler::ESMM_LINEAR,0u,false,ECO_ALWAYS};
 info.image = {driver->createGPUSampler(samplerParams),EIL_SHADER_READ_ONLY_OPTIMAL};
 
@@ -202,7 +201,7 @@ driver->bindGraphicsPipeline(gpuPipeline.get());
 driver->bindDescriptorSets(EPBP_GRAPHICS, gpuPipeline->getLayout(), 0u, 1u, &descriptorSet.get(), nullptr);
 			
 driver->setRenderTarget(frameBuffer);
-driver->drawMeshBuffer(presentMB.get()); 
+driver->drawMeshBuffer(gpuMeshBuffer.get()); 
 driver->setRenderTarget(nullptr,false);
 			
 driver->drawMeshBuffer(gpuMeshBuffer.get());
