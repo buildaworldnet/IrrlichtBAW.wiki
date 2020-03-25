@@ -8,7 +8,7 @@ Switching to an engine requires you to expand knowledge about it's operation and
 
 ## Initialization and basic stuff
 
-Let's get started. We will start with include main general IrrlichtBaW header and some useful headers as well.
+Let's get started. We will start with including main general IrrlichtBaW header and some useful headers as well.
 
 ```C++
 #define _IRR_STATIC_LIB_
