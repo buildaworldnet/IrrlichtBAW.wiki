@@ -96,7 +96,7 @@ private:
 
 ## Texture - image data
 
-Our goal is simple - make an object be displayed on screen with texture coverage. To do it, we have to get a bit tired with some object creation and perform some actions.
+Our goal is simple - make an object to be displayed on screen with texture coverage. To do it, we have to get a bit tired with some object creation and perform some actions.
 
 As a simple overview, we need:
 
@@ -107,7 +107,7 @@ As a simple overview, we need:
 
 Creating those above obliagates you to create some another objects needed to move on further, because for example to create a gpu image view we will have to handle it's cpu version first, but to handle it we need to start with cpu image actually. So it's almost like that you need to provide another objects to finally gain those 3 useful ones, but it will be covered bellow.
 
-Before we begin with stuff assocciated with pipelines and descriptor sets, we will handle image asset that will be holding our data and revelant image parameters. We will deal with it by using one of predefined loaders capable of loading some file formats. Loaders are created to reduce loading process of various data type to just a few function calls - they return a ready to use CPU asset. In our case we will use png loader which returns **ICPUImage**. Image isn't enough to deal will rendering, we need to provide it's _view_, but first things first.
+Before we begin with stuff assocciated with _pipelines_ and _descriptor sets_, we will handle image asset that will be holding our data and revelant image parameters. We will deal with it by using one of predefined loaders capable of loading some file formats. Loaders are created to reduce loading process of various data type to just a few function calls - they return a ready to use cpu asset. In our case we will use png loader which returns **ICPUImage**. Image isn't enough to deal will rendering, we need to provide it's _view_, but first things first.
 
 ```C++
 asset::IAssetLoader::SAssetLoadParams loadingParams;
@@ -140,11 +140,11 @@ Note we're using `smart_refctd_ptr_static_cast` - it's because returned image is
 
 ## Shaders, pipeline and it's layout, descriptor set and it's layout
 
-Once **IGPUImageView** is created, we have to provide a pipeline that will be used by our driver. We also need to create descriptor set as well to be fully prepared for rendering.
+Once **IGPUImageView** is created, we have to provide a _pipeline_ that will be used by our driver. We also need to create _descriptor sets_ as well to be fully prepared for rendering.
 
-We will create those assets by our own, but take into account that some of assets might be fetched from predefined ones which are provided, cached and ready to use by using asset manager's `findAssets` function - however we won't do that.  First we fill focus on shaders. We will fetch default ones to see how to use caching system.
+We will create those assets by our own, but take into account that some of assets might be fetched from predefined ones which are provided, cached and ready to use by using asset manager's `findAssets` function - however we won't do that.  First we fill focus on shaders. However we will fetch default ones to see how to use caching system.
 
-So to use cache, you have to now some inputs. The most important is a key used to track assets. You have to also specify a type and their amount. We need a vertex and fragment shader to cast anything on a display screen. Fortunately those ones are default cached and we can fetch them to a bundle. Note that they have been written for basic puposes and won't fit in every case. 
+So to use cache, you have to specify some inputs. The most important is a key used to track assets. You have to also specify a type and their amount. We need a vertex and fragment shader to cast anything on a display screen. Fortunately those ones are default cached and we can fetch them to a bundle. Note that they have been written for basic purposes and won't fit in every case. 
 
 ```C++
 constexpr std::string_view cacheKey = "irr/builtin/materials/lambertian/singletexture/specializedshader";
@@ -170,7 +170,7 @@ for (auto& shader : refCountedBundle)
 
 IrrlichBaW uses virtual caches, so should should start using it as well if it's possible. We have specified a virtual caching key that is assigned to those assets we are trying to fetch. Because it's a bundle, we have to track and distinguish appropiate shaders and move them to correct objects - to `vertexShader` and `fragmentShader`. To help an asset manager you have to tell him an amount of assets - that's why we created an array of asset types with termination casted to `ET_SPECIALIZED_SHADER` - it's required to get asset manager to know the size of assets you will be needing, so remember about terminating your array with asset types.
 
-Now we are ready to deal with the hell. We will write a lambda taking returned value contating half filled pipeline from geometry creator as argument and returning useful objects we will be using for each rendering frame. Let's call it `createAndGetUsefullData`. Forgot about important thing, we will also define some variables holding bindings for descriptors and variable holding UBO size. So it should like following.
+Now we are ready to deal with the hell. We will write a lambda taking returned value containing half filled pipeline from geometry creator as argument and returning useful objects we will be using for each rendering frame. Let's call it `createAndGetUsefullData`. Forgot about important thing, we will also define some variables holding bindings for descriptors and variable holding UBO size. So it should like following.
 
 ```C++
 size_t ds0SamplerBinding = 0, ds1UboBinding = 0, neededDS1UBOsz = 0;
@@ -197,7 +197,7 @@ binding1.stageFlags = static_cast<asset::ICPUSpecializedShader::E_SHADER_STAGE>(
 binding1.type = asset::EDT_UNIFORM_BUFFER;
 ```
 
-We specify we will be using one image sampler attached to binding at 0 index in fragment shader in `SBinding` for **descriptor set number 0**. We will be also using UBO for `basic view parameters` - a struct in vertex shader holding some useful matricies such as MVP matrix or inverse of MVP matrix. Having done it we can create a _descriptor set layouts_ which will be used for _pipeline layout_ creation. Take a look, actually there is a rule you might have seen - once you've got an object layout, you can create it's completely. So let's do it.
+We specify we will be using one image sampler attached to binding at 0 index in fragment shader in `SBinding` for **descriptor set number 0**. We will be also using UBO for `basic view parameters` - a struct in vertex shader holding some useful matrices such as MVP matrix or inverse of MVP matrix. Having done it we can create a _descriptor set layouts_ which will be used for _pipeline layout_ creation. Take a look, actually there is a rule you might have seen - once you've got an object layout, you can create it's completely. So let's do it.
 
 ```C++
 auto ds0Layout = core::make_smart_refctd_ptr<asset::ICPUDescriptorSetLayout>(&binding0, &binding0 + 1);
@@ -208,9 +208,9 @@ auto rawds0 = pipelineLayout->getDescriptorSetLayout(0u);
 auto rawds1 = pipelineLayout->getDescriptorSetLayout(1u);
 ```
 
+Take a look how many `nullptr` has been put into function call. We have skipped first two parameters - push constant ranges since we won't be using it. We have also only specified two of 4 available descriptor layouts - it's enough for our destination. 
 
-
-Take a look how many `nullptr` has been put into function call. We have skipped first two parameters - push constant ranges since we won't be using it. We have also only specified two of 4 available descriptor layouts - it's enough for our destination. As I wrote above about layout "rule", having pipeline layout created - we will create a pipeline holding many useful graphics parameters and stuff such as shaders, vertex input parameters, blending parameters, rasterization parameters or primitive assembly parameters and more. Well, because our descriptor set 1 destination is to make us happy with uniform buffer object - we need to provide some default settings for that.
+As I wrote above about layout "rule", having pipeline layout created - we will create a pipeline holding many useful graphics parameters and stuff such as shaders, vertex input parameters, blending parameters, rasterization parameters or primitive assembly parameters and more. Well, because our descriptor set 1 destination is to make us happy with uniform buffer object - we need to provide some default settings for that.
 
 ```C++
 constexpr size_t DS1_METADATA_ENTRY_CNT = 3ull;
@@ -240,8 +240,7 @@ for (uint32_t i = 0u; i < DS1_METADATA_ENTRY_CNT; ++i)
 
 You don't have to worry about if you don't know what it does, but consider it as important part of setting up input shaders. Okay, just joking - let's sink into it.
 
-
-Because we know directly layout of the structure placed in the vertex shader, we can define indetical one in C++ and that's how it is done. Futhermore, because their memory layouts matches, we can use predefined C++ struct prepared for basic view parameters to set some relative offsets and sizes. We also have to specify what binding it uses, what is the descriptor set type attached - UBO, so `IPipelineMetadata::ShaderInput::ET_UNIFORM_BUFFER` and place where UBO is used in our case in vertex shader. We have already iterated through all the parameters what caused we've got entire size of UBO - now we will use it to finally create the gpu UBO on driver side.
+Because we know directly layout of the structure placed in the vertex shader, we can define identical one in C++ and that's how it is done. Furthermore, because their memory layouts matches, we can use predefined C++ struct prepared for basic view parameters to set some relative offsets and sizes. We also have to specify what binding it uses, what is the descriptor set type attached - UBO, so `IPipelineMetadata::ShaderInput::ET_UNIFORM_BUFFER` and place where UBO is used in our case in vertex shader. We have already iterated through all the parameters what caused we've got entire size of UBO - now we will use it to finally create the gpu UBO on driver side.
 
 ```C++
 auto gpuubo = driver->createDeviceLocalGPUBufferOnDedMem(neededDS1UBOsz);
@@ -259,7 +258,7 @@ pipeline->setShaderAtIndex(ICPURenderpassIndependentPipeline::ESSI_VERTEX_SHADER
 pipeline->setShaderAtIndex(ICPURenderpassIndependentPipeline::ESSI_FRAGMENT_SHADER_IX, fragmentShader.get());
 ```
 
-Pipeline requires some inputs and geometry creator returns some of them, but because we don't have them all we have to provide missing ones and face culling mode to none to avoid dissapearing fragments in certain conditions. Two parameter are `nullptr` because we won't be using push constants. All the phisolophy above is about putting push constants and those parameters and shaders into the function. Okay, we are almost done, but before we will create a gpu mesh buffer and gpu descriptor sets, we will use fake ExampleMetadataPipeline class to attach basic view parameters input proporites (shaderInputsMetadata) to metadata. This is what we have defined in global space and we will be using it to show how loaders deal with extra data and do it as well while rendering.
+Pipeline requires some inputs and geometry creator returns some of them, but because we don't have them all we have to provide missing ones and face culling mode to none to avoid disappearing fragments in certain conditions. Two parameter are `nullptr` because we won't be using push constants. All the philosophy above is about putting push constants and those parameters and shaders into the function. Okay, we are almost done, but before we will create a gpu mesh buffer and gpu descriptor sets, we will use fake `ExampleMetadataPipeline` class to attach basic view parameters input properties (shaderInputsMetadata) to metadata. This is what we have defined in global space and we will be using it to show how loaders deal with extra data and do it as well while rendering.
 
 ```C++
 assetManager->setAssetMetadata(pipeline.get(), core::make_smart_refctd_ptr<ExampleMetadataPipeline>(std::move(shaderInputsMetadata)));
@@ -307,7 +306,7 @@ auto gpuDescriptorSet1 = driver->createGPUDescriptorSet(std::move(driver->getGPU
 }
 ```
 
-We are specifying write parameters used for driver to update descriptor sets respectively. Similar to what we have done with descriptor set layout. Note that we are finally passing gpu objects as descriptor sets to `info.desc`.
+We are specifying write parameters used for driver to update _descriptor sets_ respectively. Similar to what we have done with _descriptor set layout_. Note that we are finally passing gpu objects as _descriptor sets_ to `info.desc`.
 
 Well, the pipeline is ready, but it's a cpu version and we don't need such. Let's create a gpu one!
 
@@ -358,7 +357,7 @@ auto mb = core::make_smart_refctd_ptr<video::IGPUMeshBuffer>(core::smart_refctd_
 }
 ```
 
-What above does is casting vertex and index buffers and another parameters fetched from geometry creator object to appropiate places for our new mesh buffer and creates gpu one, setting up basic proporties fetched from geometry creator object as well. Now we will return all required data needed in next section.
+What above does is casting vertex and index buffers and another parameters fetched from geometry creator object to appropriate places for our new mesh buffer and creates gpu one, setting up basic properties fetched from geometry creator object as well. Now we will return all required data needed in next section.
 
 ```C++
 return std::make_tuple(mb, gpuPipeline, gpuubo, metadata, gpuDescriptorSet0, gpuDescriptorSet1);
@@ -442,7 +441,7 @@ while (device->run() && receiver.keepOpen())
 
 That's it, now you are ready to launch the example!
 Take a look at few things. We are fetching view projection matrix because we want to rotate it to be better visible on a scene. You should also see how updating UBO looks like. We are creating raw uboData where all the struct is "kept" and writing to specialized memory places determined by relative offsets we know from shader input - thanks to metadata. Of course it isn't required and actually in that case it doesn't make any sense, but we wanted to show you how it works.
-So once ubo raw data is filled, staging buffer gets updated with it. The last calls are for binding created gpu pipeline and gpu descriptor sets and at last - rendering (drawing) mesh buffer. Our rectangle appears on screen!
+So once ubo raw data is filled, staging buffer gets updated with it. The last calls are for binding created gpu _pipeline_ and gpu _descriptor sets_ and at last - rendering (drawing) mesh buffer. Our rectangle appears on screen!
 
 # More examples
 
