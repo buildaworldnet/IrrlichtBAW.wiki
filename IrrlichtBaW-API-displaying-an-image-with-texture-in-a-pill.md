@@ -318,44 +318,44 @@ auto gpuPipeline = driver->getGPUObjectsFromAssets(&pipeline.get(), &pipeline.ge
 We are ready to provide gpu mesh buffer using parameters delivered from geometry creator object.
 
 ```C++
-		constexpr auto MAX_ATTR_BUF_BINDING_COUNT = video::IGPUMeshBuffer::MAX_ATTR_BUF_BINDING_COUNT;
-		constexpr auto MAX_DATA_BUFFERS = MAX_ATTR_BUF_BINDING_COUNT + 1;
-		core::vector<asset::ICPUBuffer*> cpubuffers;
-		cpubuffers.reserve(MAX_DATA_BUFFERS);
-		for (auto i = 0; i < MAX_ATTR_BUF_BINDING_COUNT; i++)
-		{
-			auto buf = geometryObject.bindings[i].buffer.get();
-			if (buf)
-				cpubuffers.push_back(buf);
-		}
-		auto cpuindexbuffer = geometryObject.indexBuffer.buffer.get();
-		if (cpuindexbuffer)
-			cpubuffers.push_back(cpuindexbuffer);
+constexpr auto MAX_ATTR_BUF_BINDING_COUNT = video::IGPUMeshBuffer::MAX_ATTR_BUF_BINDING_COUNT;
+constexpr auto MAX_DATA_BUFFERS = MAX_ATTR_BUF_BINDING_COUNT + 1;
+core::vector<asset::ICPUBuffer*> cpubuffers;
+cpubuffers.reserve(MAX_DATA_BUFFERS);
+for (auto i = 0; i < MAX_ATTR_BUF_BINDING_COUNT; i++)
+{
+	auto buf = geometryObject.bindings[i].buffer.get();
+	if (buf)
+		cpubuffers.push_back(buf);
+}
+auto cpuindexbuffer = geometryObject.indexBuffer.buffer.get();
+if (cpuindexbuffer)
+	cpubuffers.push_back(cpuindexbuffer);
 
-		auto gpubuffers = driver->getGPUObjectsFromAssets(cpubuffers.data(), cpubuffers.data() + cpubuffers.size());
+auto gpubuffers = driver->getGPUObjectsFromAssets(cpubuffers.data(), cpubuffers.data() + cpubuffers.size());
 
-		asset::SBufferBinding<video::IGPUBuffer> bindings[MAX_DATA_BUFFERS];
-		for (auto i = 0, j = 0; i < MAX_ATTR_BUF_BINDING_COUNT; i++)
-		{
-			if (!geometryObject.bindings[i].buffer)
-				continue;
-			auto buffPair = gpubuffers->operator[](j++);
-			bindings[i].offset = buffPair->getOffset();
-			bindings[i].buffer = core::smart_refctd_ptr<video::IGPUBuffer>(buffPair->getBuffer());
-		}
-		if (cpuindexbuffer)
-		{
-			auto buffPair = gpubuffers->back();
-			bindings[MAX_ATTR_BUF_BINDING_COUNT].offset = buffPair->getOffset();
-			bindings[MAX_ATTR_BUF_BINDING_COUNT].buffer = core::smart_refctd_ptr<video::IGPUBuffer>(buffPair->getBuffer());
-		}
+asset::SBufferBinding<video::IGPUBuffer> bindings[MAX_DATA_BUFFERS];
+for (auto i = 0, j = 0; i < MAX_ATTR_BUF_BINDING_COUNT; i++)
+{
+	if (!geometryObject.bindings[i].buffer)
+		continue;
+	auto buffPair = gpubuffers->operator[](j++);
+	bindings[i].offset = buffPair->getOffset();
+	bindings[i].buffer = core::smart_refctd_ptr<video::IGPUBuffer>(buffPair->getBuffer());
+}
+if (cpuindexbuffer)
+{
+	auto buffPair = gpubuffers->back();
+	bindings[MAX_ATTR_BUF_BINDING_COUNT].offset = buffPair->getOffset();
+	bindings[MAX_ATTR_BUF_BINDING_COUNT].buffer = core::smart_refctd_ptr<video::IGPUBuffer>(buffPair->getBuffer());
+}
 
-		auto mb = core::make_smart_refctd_ptr<video::IGPUMeshBuffer>(core::smart_refctd_ptr(gpuPipeline), nullptr, bindings, std::move(bindings[MAX_ATTR_BUF_BINDING_COUNT]));
-		{
-			mb->setIndexType(geometryObject.indexType);
-			mb->setIndexCount(geometryObject.indexCount);
-			mb->setBoundingBox(geometryObject.bbox);
-		}
+auto mb = core::make_smart_refctd_ptr<video::IGPUMeshBuffer>(core::smart_refctd_ptr(gpuPipeline), nullptr, bindings, std::move(bindings[MAX_ATTR_BUF_BINDING_COUNT]));
+{
+	mb->setIndexType(geometryObject.indexType);
+	mb->setIndexCount(geometryObject.indexCount);
+	mb->setBoundingBox(geometryObject.bbox);
+}
 ```
 
 What above does is casting vertex and index buffers and another parameters fetched from geometry creator object to appropiate places for our new mesh buffer and creates gpu one, setting up basic proporties fetched from geometry creator object as well. Now we will return all required data needed in next section.
@@ -387,57 +387,57 @@ Great, now only hot loop left.
 
 ```C++
 while (device->run() && receiver.keepOpen())
+{
+	driver->beginScene(true, true, video::SColor(255, 255, 255, 255));
+
+	camera->OnAnimate(std::chrono::duration_cast<std::chrono::milliseconds>(device->getTimer()->getTime()).count());
+	camera->render();
+
+	const auto viewProjection = camera->getConcatenatedMatrix();
+	core::matrix3x4SIMD modelMatrix;
+	modelMatrix.setRotation(irr::core::quaternion(0, 1, 0));
+
+	core::matrix4SIMD mvp = core::concatenateBFollowedByA(viewProjection, modelMatrix);
+
+	core::vector<uint8_t> uboData(gpuubo->getSize());
+	auto pipelineMetadata = static_cast<const asset::IPipelineMetadata*>(metadata);
+
+	for (const auto& shdrIn : pipelineMetadata->getCommonRequiredInputs())
 	{
-		driver->beginScene(true, true, video::SColor(255, 255, 255, 255));
-
-		camera->OnAnimate(std::chrono::duration_cast<std::chrono::milliseconds>(device->getTimer()->getTime()).count());
-		camera->render();
-
-		const auto viewProjection = camera->getConcatenatedMatrix();
-		core::matrix3x4SIMD modelMatrix;
-		modelMatrix.setRotation(irr::core::quaternion(0, 1, 0));
-
-		core::matrix4SIMD mvp = core::concatenateBFollowedByA(viewProjection, modelMatrix);
-
-		core::vector<uint8_t> uboData(gpuubo->getSize());
-		auto pipelineMetadata = static_cast<const asset::IPipelineMetadata*>(metadata);
-
-		for (const auto& shdrIn : pipelineMetadata->getCommonRequiredInputs())
+		if (shdrIn.descriptorSection.type == asset::IPipelineMetadata::ShaderInput::ET_UNIFORM_BUFFER && shdrIn.descriptorSection.uniformBufferObject.set == 1u && shdrIn.descriptorSection.uniformBufferObject.binding == ds1UboBinding)
 		{
-			if (shdrIn.descriptorSection.type == asset::IPipelineMetadata::ShaderInput::ET_UNIFORM_BUFFER && shdrIn.descriptorSection.uniformBufferObject.set == 1u && shdrIn.descriptorSection.uniformBufferObject.binding == ds1UboBinding)
+			switch (shdrIn.type)
 			{
-				switch (shdrIn.type)
+				case asset::IPipelineMetadata::ECSI_WORLD_VIEW_PROJ:
 				{
-					case asset::IPipelineMetadata::ECSI_WORLD_VIEW_PROJ:
-					{
-						memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, mvp.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
-					}
-					break;
-					case asset::IPipelineMetadata::ECSI_WORLD_VIEW:
-					{
-						core::matrix3x4SIMD MV = camera->getViewMatrix();
-						memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, MV.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
-					}
-					break;
-					case asset::IPipelineMetadata::ECSI_WORLD_VIEW_INVERSE_TRANSPOSE:
-					{
-						core::matrix3x4SIMD MV = camera->getViewMatrix();
-						memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, MV.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
-					}
-					break;
+					memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, mvp.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
 				}
+				break;
+				case asset::IPipelineMetadata::ECSI_WORLD_VIEW:
+				{
+					core::matrix3x4SIMD MV = camera->getViewMatrix();
+					memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, MV.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
+				}
+				break;
+				case asset::IPipelineMetadata::ECSI_WORLD_VIEW_INVERSE_TRANSPOSE:
+				{
+					core::matrix3x4SIMD MV = camera->getViewMatrix();
+					memcpy(uboData.data() + shdrIn.descriptorSection.uniformBufferObject.relByteoffset, MV.pointer(), shdrIn.descriptorSection.uniformBufferObject.bytesize);
+				}
+				break;
 			}
 		}
-
-		driver->updateBufferRangeViaStagingBuffer(gpuubo.get(), 0ull, gpuubo->getSize(), uboData.data());
-
-		driver->bindGraphicsPipeline(gpuPipeline.get());
-		driver->bindDescriptorSets(video::EPBP_GRAPHICS, gpuPipeline->getLayout(), 0u, 2u, gpuDescriptorSets, nullptr);
-
-		driver->drawMeshBuffer(gpuMeshBuffer.get());
-		
-		driver->endScene();
 	}
+
+	driver->updateBufferRangeViaStagingBuffer(gpuubo.get(), 0ull, gpuubo->getSize(), uboData.data());
+
+	driver->bindGraphicsPipeline(gpuPipeline.get());
+	driver->bindDescriptorSets(video::EPBP_GRAPHICS, gpuPipeline->getLayout(), 0u, 2u, gpuDescriptorSets, nullptr);
+
+	driver->drawMeshBuffer(gpuMeshBuffer.get());
+	
+	driver->endScene();
+}
 ```
 
 That's it, now you are ready to launch the example!
