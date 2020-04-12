@@ -114,7 +114,7 @@ that will be used by the shader stages (the shader stage flag, `vertex`, `fragme
 
 ## Shader
 
-Shader is a program that will be executed by gpu side to make stuff occour visible on a screen. Shaders have to be attached to a `pipeline` in form of `SpecializedShader` (gpu or cpu, depends on your creation way). `SpecializedShader` consists of unspecialzed `Shader` containing glsl code, and creation information parameters such as entry point to a shader or stage of a shader.
+Shader is a program that will be executed by gpu side to make stuff occour visible on a screen or will just perform some computing processes. Shaders have to be attached to a `pipeline` in form of `SpecializedShader` (gpu or cpu, depends on your creation way). `SpecializedShader` consists of unspecialzed `Shader` containing glsl code, and creation information parameters such as entry point to a shader or stage of a shader.
 
 ## Push Constants
 
