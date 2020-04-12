@@ -10,7 +10,7 @@ First of all, we have to provide `ICPUImageView` Asset, so if you have `ICPUImag
 
 To make your textures (`ICPUImageView`) or descriptors available for a shader, you have to _bind_ them in appriopriate way, but to be able to _bind_ them, you have to handle the descriptor set - `ICPUDescriptorSet`. To create `ICPUDescriptorSet` you need to create it's _layout_ first. The _layout_ tells the user which descriptor types are in certain bindings in a set, but they doesn't tell you which descriptors they are directly, because it is a descriptor set task to inform about it - `ICPUDescriptorSetLayout`. Remember that while binding a _descriptor set_ to **N** number (index), it has to have a compatible _layout_ with a _description set layout_ which is being used in _pipeline layout_ a pipeline under **N** number (index) is currently using. 
 
-Having done it we have to create GPU version of those to finally gain at least gpu meshbuffer, gpu pipeline and gpu descritpor sets if we wanted to do something curious in your shaders and use some calls for updating, binding and drawing processes.
+Having done it we have to create GPU version of those to finally gain at least `gpu meshbuffer`, `gpu pipeline` and `gpu descritpor sets` if we wanted to do something curious in your shaders and use some calls for updating, binding and drawing processes.
 
 Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API-displaying-an-image-with-texture-in-a-pill
  
@@ -103,11 +103,18 @@ The application has complete freedom in how it associates/binds DescriptorSets t
 
 ## Descriptor Set Layout
 
-The descriptor set layout is a template, it specifies the bindings (in the shader GLSL interfaces), counts and types of resources (UBO, SSBO, combined image samplers, storage images) that will be used by the shader stages (the shader stage flag, vertex, fragment, etc.). This template is used to create descriptor sets (handle to a bundle of resources) which specify the actual resources (not the types) that will be used by a shader at execution time.
+The descriptor set layout is a template, it specifies the bindings (in the shader GLSL interfaces), counts and types of resources:
+
+* UBO
+* SSBO
+* combined image samplers
+* storage images
+
+that will be used by the shader stages (the shader stage flag, `vertex`, `fragment`, etc.). This template is used to create descriptor sets (handle to a bundle of resources) which specify the actual resources (not the types) that will be used by a shader at execution time.
 
 ## Shader
 
-Shader is a program that will be executed by gpu side to make stuff occour visible on a screen. Shaders have to be attached to a `pipeline` in form of `SpecializedShader` (gpu or cpu, depends on your creation way). `SpecializedShader` consists of unspecialzed `Shader` containing glsl code, and creation information parameters such as entry point to a shader or stage of a shader (vertex, fragment, geometry).
+Shader is a program that will be executed by gpu side to make stuff occour visible on a screen. Shaders have to be attached to a `pipeline` in form of `SpecializedShader` (gpu or cpu, depends on your creation way). `SpecializedShader` consists of unspecialzed `Shader` containing glsl code, and creation information parameters such as entry point to a shader or stage of a shader.
 
 ## Push Constants
 
