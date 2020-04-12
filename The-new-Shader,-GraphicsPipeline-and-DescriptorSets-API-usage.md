@@ -14,19 +14,30 @@ Having done it we have to create GPU version of those to finally gain at least `
 
 Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API-displaying-an-image-with-texture-in-a-pill
 
-## Graphs
+## Graphs - creation GPU objects from CPU
 
 * GPU Pipeline creation: https://app.genmymodel.com/api/projects/_-T2AIHy6EeqXrfTaScKTQA/diagrams/_-T2AI3y6EeqXrfTaScKTQA/svg
 * GPU Descriptor Sets creation: // TODO
 * GPU Mesh Buffer creation: // TODO
 
+### Notes
+
+Actually the gpu creation isn't only limited to creating those GPU ones by using their CPU version, because you can create a GPU object by driver independently. You should imagine 2 tress/DAGs. One filled completely with CPU objects and one filled with GPU - they creates perfect mirrow. On each stage you can exchange a certain branch of GPU objects in the tree from _A_ to _Z_ with CPU object branch using _cpu2gpu_ conventer. So basically you are able to create and fill entire tree with GPU objects without touching `asset` namespace - CPU.
+
 # Precise terminology description 
+
+## IrrlichtBaW objects
+
+Each **VkObject** exists in IrrlichtBaW engine as the combination of:
+
+* ICPU{Object}
+* IGPU{Object}
 
 ## `I`, `ICPU` and `IGPU` prefix:
 
 * I without CPU or GPU sufix - abstract interface for various objects 
-* ICPU - CPU version of an object. Generally used by loaders and writers. It exists because of `cpu2gpu` conversion capability, but nothing prevents you from using it. Stores all the data needed to transform it to GPU version of itself.
-* IGPU - GPU version of an object. Such objects are used by a driver. Each time you need to perform something to graphics card or send to it a request like updating descriptor sets, drawing a mesh or binding a pipeline - you have to use gpu version of an object passed to such calls. 
+* ICPU - CPU version of an object. Generally used by loaders and writers. It exists because of `cpu2gpu` conversion capability, but nothing prevents you from using it. Stores all the data needed to transform it to GPU version of itself. CPU object isn't entirely immutable, it has some mutable functionality.
+* IGPU - GPU version of an object. Such objects are used by a driver. Each time you need to perform something to graphics card or send to it a request like updating descriptor sets, drawing a mesh or binding a pipeline - you have to use gpu version of an object passed to such calls. Furthermore GPU object is immutable, so cannot be changed. It often doesn't live in RAM memory, as it's top data takes a few bytes and the rest is placed in a driver as inaccesible data often as Video RAM.
 
 ## Layouts
 
@@ -76,6 +87,7 @@ Given a pipeline which is bound to a "pipeline bind point" (`graphics` or `compu
 or outputs:
 
 * SSBO
+* {dynamic} SSBO
 * Storage Texel Buffer
 * Storage Images
 
