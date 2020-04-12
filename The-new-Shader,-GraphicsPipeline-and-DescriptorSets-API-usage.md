@@ -81,6 +81,10 @@ The Pipeline Layout specifies all 4 templates of resource types ( a null descrip
 
 The `pipeline layout` is separated from the `pipeline` object to allow the creation of multiple pipelines that may have different shader code but which we want to remain compatible with each other so that switching between them is less expensive than between unrelated pipelines.
 
+### Extra knowledge
+
+Quickly skimming over the topic, we can say that in OpenGL and D3D11 there was often a situation where changing a `Raster State` (fixed function setting such as alpha blending equation, or depth comparison mode) caused a shader recompile and a hick-up while rendering because most GPUs are not 100% as fixed function as the Graphics API specificiation (on AMD there are no hardware units for pixel shader interpolation, on mobile the blending is programmable).
+
 ## Descriptor Set
 
 `DescriptorSet` itself is a collection of resources conforming to the template given by `DescriptorSetLayout` and it has to have the exact same number and type of resources as specified by the Layout. `Descriptor Sets` **do not provide** the vertex shader inputs, or fragment shader outputs (or subpass inputs). They are an improvement over the legacy API (OpenGL, DirectX11) way of binding resources, whereas resources had to be bound 1 by 1, they are instead bound all at once for a bundle.
