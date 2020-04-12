@@ -17,7 +17,7 @@ Actually all you need to perform to render your first image with camera usage is
 ## Graphs - creation GPU objects from CPU
 
 * GPU Pipeline creation: https://app.genmymodel.com/api/projects/_-T2AIHy6EeqXrfTaScKTQA/diagrams/_-T2AI3y6EeqXrfTaScKTQA/svg
-* GPU Descriptor Sets creation: // TODO
+* GPU Descriptor Sets creation: https://app.genmymodel.com/api/projects/_dLaPkHzOEeqXrfTaScKTQA/diagrams/_dLa2oXzOEeqXrfTaScKTQA/svg
 * GPU Mesh Buffer creation: // TODO
 
 ### Notes
