@@ -10,7 +10,9 @@ First of all, we have to provide `ICPUImageView` Asset, so if you have `ICPUImag
 
 To make your textures (`ICPUImageView`) or descriptors available for a shader, you have to _bind_ them in appriopriate way, but to be able to _bind_ them, you have to handle the descriptor set - `ICPUDescriptorSet`. To create `ICPUDescriptorSet` you need to create it's _layout_ first. The _layout_ tells the user which descriptor types are in certain bindings in a set, but they doesn't tell you which descriptors they are directly, because it is a descriptor set task to inform about it - `ICPUDescriptorSetLayout`. Remember that while binding a _descriptor set_ to **N** number (index), it has to have a compatible _layout_ with a _description set layout_ which is being used in _pipeline layout_ a pipeline under **N** number (index) is currently using. 
 
-Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API---displaying-images-on-screen-example-in-a-pill
+Having done it we have to create GPU version of those to finally gain at least gpu meshbuffer, gpu pipeline and gpu descritpor sets if we wanted to do something curious in your shaders and use some calls for updating, binding and drawing processes.
+
+Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API-displaying-an-image-with-texture-in-a-pill
  
 # Precise terminology description 
 
@@ -22,7 +24,18 @@ Actually all you need to perform to render your first image with camera usage is
 
 ## Layouts
 
-To provide an analogy, you should think of Layouts (PipelineLayout, DescriptorSetLayout) as C++ data type declarations, and the objects created from layouts (RenderpassIndependentPipeline, ComputePipeline, DescriptorSet) as particular objects of said type created in memory.
+To provide an analogy, you should think of Layouts:
+
+* PipelineLayout 
+* DescriptorSetLayout
+
+as C++ data type declarations, and the objects created from layouts: 
+
+* RenderpassIndependentPipeline
+* ComputePipeline
+* DescriptorSet
+
+as particular objects of said type created in memory.
 
 ## Pipeline
 
@@ -30,11 +43,22 @@ The pipeline object gathers all the information about the resources (types) and 
 
 There are two types of pipelines in Vulkan, a `compute` pipeline and a `graphics` pipeline.
 
-They specify all the settings (programmable and fixed pipeline state) necessary to execute a `{Multi}{Indirect}Draw` or `{Indirect}Dispatch`, but none of the specific inputs `(buffers, images, samplers)` or outputs `(buffers, images)` to use.
+They specify all the settings (programmable and fixed pipeline state) necessary to execute a `{Multi}{Indirect}Draw` or `{Indirect}Dispatch`, but none of the specific inputs like:
+
+* buffers
+* images
+* samplers
+
+or outputs: 
+
+* buffers
+* images
+
+to use.
 
 We introduced a `RenderpassIndependentPipeline` because we disliked how Vulkan forced the user to know about the types and formats of `Framebuffer Attachments` (Render Targets in DirectX parlance) that will be used when creating the pipeline. This would have made it impossible to load models in a "screen agnostic way".
 
-Given a pipeline which is bound to a "pipeline bind point" (graphics or compute) you can bind `Descriptor Sets` to different set indices for different "pipeline bind points" (4 sets times 2 pipeline bind points) and that will make the shader use the `Descriptors` in the `Set` as shader inputs:
+Given a pipeline which is bound to a "pipeline bind point" (`graphics` or `compute`) you can bind `Descriptor Sets` to different set indices for different "pipeline bind points" (4 sets times 2 pipeline bind points) and that will make the shader use the `Descriptors` in the `Set` as shader inputs:
 
 * {dynamic} UBO 
 * {dynamic} SSBO
@@ -51,15 +75,15 @@ or outputs:
 
 ## Pipeline layout
 
-Pipeline layout stores all the state (options) common to multiple draw calls (meshes) as an aggregate. It exists because the same object exists in the Vulkan API.
+`Pipeline layout` stores all the state (options) common to multiple draw calls (meshes) as an aggregate. It exists because the same object exists in the Vulkan API.
 
 The Pipeline Layout specifies all 4 templates of resource types ( a null descriptor layout is an empty template) that will be used by all the shaders used in the draw or compute dispatch. This is to allow for faster validation and execution of the hot loop, as most of the validation of shader GPU inputs and program CPU outputs has now been hoisted to pipeline creation time.
 
-The pipeline layout is a separate from the pipeline object to allow the creation of multiple pipelines that may have different shader code but which we want to remain compatible with each other so that switching between them is less expensive than between unrelated pipelines.
+The `pipeline layout` is separated from the `pipeline` object to allow the creation of multiple pipelines that may have different shader code but which we want to remain compatible with each other so that switching between them is less expensive than between unrelated pipelines.
 
 ## Descriptor Set
 
-`DescriptorSet` itself is a collection of resources conforming to the template given by `DescriptorSetLayout` and it has to have the exact same number and type of resources as specified by the Layout. `Descriptor Sets` do not provide the vertex shader inputs, or fragment shader outputs (or subpass inputs). They are an improvement over the legacy API (OpenGL, DirectX11) way of binding resources, whereas resources had to be bound 1 by 1, they are instead bound all at once for a bundle.
+`DescriptorSet` itself is a collection of resources conforming to the template given by `DescriptorSetLayout` and it has to have the exact same number and type of resources as specified by the Layout. `Descriptor Sets` **do not provide** the vertex shader inputs, or fragment shader outputs (or subpass inputs). They are an improvement over the legacy API (OpenGL, DirectX11) way of binding resources, whereas resources had to be bound 1 by 1, they are instead bound all at once for a bundle.
 
 However because certain resources have a different frequency of binding (per mesh texture vs. a shadowmap for an entire scene) there are up to 4 separate slots for 4 separate descriptor sets so that all the resources can be broken down into descriptor sets which allow them to be bound somewhat more independently (but not on a 1 by 1 granularity).
 
@@ -83,6 +107,7 @@ The descriptor set layout is a template, it specifies the bindings (in the shade
 
 ## Shader
 
+Shader is a program that will be executed by gpu side to make stuff occour visible on a screen. Shaders have to be attached to a `pipeline` in form of `SpecializedShader` (gpu or cpu, depends on your creation way). `SpecializedShader` consists of unspecialzed `Shader` containing glsl code, and creation information parameters such as entry point to a shader or stage of a shader (vertex, fragment, geometry).
 
 ## Push Constants
 
