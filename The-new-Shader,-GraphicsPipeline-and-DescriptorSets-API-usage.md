@@ -14,57 +14,108 @@ Actually all you need to perform to render your first image with camera usage is
  
 # Precise terminology description 
 
+## `I`, `ICPU` and `IGPU` prefix:
+
+* I without CPU or GPU sufix - abstract interface for various objects 
+* ICPU - CPU version of an object. Generally used by loaders and writers. It exists because of `cpu2gpu` conversion capability, but nothing prevents you from using it. Stores all the data needed to transform it to GPU version of itself.
+* IGPU - GPU version of an object. Such objects are used by a driver. Each time you need to perform something to graphics card or send to it a request like updating descriptor sets, drawing a mesh or binding a pipeline - you have to use gpu version of an object passed to such calls. 
+
+## Layouts
+
+To provide an analogy, you should think of Layouts (PipelineLayout, DescriptorSetLayout) as C++ data type declarations, and the objects created from layouts (RenderpassIndependentPipeline, ComputePipeline, DescriptorSet) as particular objects of said type created in memory.
+
 ## Pipeline
 
-- TODO
+The pipeline object gathers all the information about the resources (types) and settings you'll be using while rendering, so that there are no nasty surprises in the "hot" render-loop.
+
+There are two types of pipelines in Vulkan, a `compute` pipeline and a `graphics` pipeline.
+
+They specify all the settings (programmable and fixed pipeline state) necessary to execute a `{Multi}{Indirect}Draw` or `{Indirect}Dispatch`, but none of the specific inputs `(buffers, images, samplers)` or outputs `(buffers, images)` to use.
+
+We introduced a `RenderpassIndependentPipeline` because we disliked how Vulkan forced the user to know about the types and formats of `Framebuffer Attachments` (Render Targets in DirectX parlance) that will be used when creating the pipeline. This would have made it impossible to load models in a "screen agnostic way".
+
+Given a pipeline which is bound to a "pipeline bind point" (graphics or compute) you can bind `Descriptor Sets` to different set indices for different "pipeline bind points" (4 sets times 2 pipeline bind points) and that will make the shader use the `Descriptors` in the `Set` as shader inputs:
+
+* {dynamic} UBO 
+* {dynamic} SSBO
+* Uniform Texel Buffer
+* Storage Texel Buffer
+* Combined Image Samples
+* Storage Images
+
+or outputs:
+
+* SSBO
+* Storage Texel Buffer
+* Storage Images
 
 ## Pipeline layout
 
-- TODO
+Pipeline layout stores all the state (options) common to multiple draw calls (meshes) as an aggregate. It exists because the same object exists in the Vulkan API.
+
+The Pipeline Layout specifies all 4 templates of resource types ( a null descriptor layout is an empty template) that will be used by all the shaders used in the draw or compute dispatch. This is to allow for faster validation and execution of the hot loop, as most of the validation of shader GPU inputs and program CPU outputs has now been hoisted to pipeline creation time.
+
+The pipeline layout is a separate from the pipeline object to allow the creation of multiple pipelines that may have different shader code but which we want to remain compatible with each other so that switching between them is less expensive than between unrelated pipelines.
 
 ## Descriptor Set
 
-- TODO 
+`DescriptorSet` itself is a collection of resources conforming to the template given by `DescriptorSetLayout` and it has to have the exact same number and type of resources as specified by the Layout. `Descriptor Sets` do not provide the vertex shader inputs, or fragment shader outputs (or subpass inputs). They are an improvement over the legacy API (OpenGL, DirectX11) way of binding resources, whereas resources had to be bound 1 by 1, they are instead bound all at once for a bundle.
+
+However because certain resources have a different frequency of binding (per mesh texture vs. a shadowmap for an entire scene) there are up to 4 separate slots for 4 separate descriptor sets so that all the resources can be broken down into descriptor sets which allow them to be bound somewhat more independently (but not on a 1 by 1 granularity).
+
+Buffers, Images and Samplers all derive from `IDescriptor` and can be bound under different bindings in a `DescriptorSet`, so that they can be bound to the GPU API together in a single API call with efficiency.
+
+### How does it relate to shader?
+
+a GLSL shader declares resources with:
+
+`layout(set = N, binding = M) TYPE name[K];`
+
+The `DescriptorSetLayout` shall at least contain a binding declaration specifying each resource for the same value of `N` with the correct `M`, `TYPE`, and `K` for that particular resource.
+
+There should be as many `DescriptorSetLayout` objects as there are different values of `N`, obviously some `DescriptorSetLayout` objects would have the exact same contents/definition so those can be shared (no need to create duplicate objects).
+
+The application has complete freedom in how it associates/binds DescriptorSets to the GLSL `set=` bindings (not so much for the `binding` or array count).
 
 ## Descriptor Set Layout
 
-- TODO
+The descriptor set layout is a template, it specifies the bindings (in the shader GLSL interfaces), counts and types of resources (UBO, SSBO, combined image samplers, storage images) that will be used by the shader stages (the shader stage flag, vertex, fragment, etc.). This template is used to create descriptor sets (handle to a bundle of resources) which specify the actual resources (not the types) that will be used by a shader at execution time.
 
 ## Shader
 
-- TODO
 
 ## Push Constants
 
-- TODO - remake those words bellow into official descritpion
+`Push Constants` serve a similar purpose to a `Uniform Buffer Object`, however they serve as a fast path with regard to data upload from the CPU and data access from the GPU. They are implemented by taking some GPU core registers and pre-loading them with the appropriate values before the shader starts, register count is very limited so one needs to tightly specify the ranges of the "virtual memory" that will actually be used. The virtual memory range is also very small, just 128 bytes.
 
-Push Constants serve a similar purpose to a Uniform Buffer Object, however they serve as a fast path with regard to data upload from the CPU and data access from the GPU. They are implemented by taking some GPU core registers and pre-loading them with the appropriate values before the shader starts, register count is very limited so one needs to tightly specify the ranges of the "virtual memory" that will actually be used. The virtual memory range is also very small, just 128 bytes.
+Push Constants are an alternative to an `UBO` where it performs really poorly, mostly very small and very frequent updates. Examples of which are:
 
-Push Constants are an alternative to an UBO where it performs really poorly, mostly very small and very frequent updates. Examples of which are:
+* Global Object ID
+* Material/Mesh flags implemented as bits
+* Unique per DrawCall indices or bit-flags
 
-Global Object ID
-Material/Mesh flags implemented as bits
-Unique per DrawCall indices or bit-flags
 To get a value from a UBO the following needs to happen:
 
-The shader invocation needs to start
-The location corresponding to the GPU memory holding the UBO must be determined
-This memory needs to be fetched
-On first run it won't be in the cache so 1000 cycle latency is incurred, otherwise just 30
-To get a value from a Push Constant the following needs to happen
+1. The shader invocation needs to start
+1. The location corresponding to the GPU memory holding the UBO must be determined
+1. This memory needs to be fetched
+1. On first run it won't be in the cache so 1000 cycle latency is incurred, otherwise just 30
 
-Before the Draw is recorded in the CPU-side command buffer the push constant update is recorded
-When the Draw is recorded in the CPU-side command buffer, a register update is scheduled if push constant updated
-Command Buffer is executed by GPU-side (driver or hardware) scheduler and dispatcher
-The registers mapped to push constant ranges are updated with new values
-Shader Invocation starts
-Value already in registers, no additional operations on the GPU core are necessary
+To get a value from a Push Constant the following needs to happen:
+
+1. Before the Draw is recorded in the CPU-side command buffer the push constant update is recorded
+1. When the Draw is recorded in the CPU-side command buffer, a register update is scheduled if push constant updated
+1. Command Buffer is executed by GPU-side (driver or hardware) scheduler and dispatcher
+1. The registers mapped to push constant ranges are updated with new values
+1. Shader Invocation starts
+1. Value already in registers, no additional operations on the GPU core are necessary
+
 Push Constants are especially useful to specify a per-draw-call uint offset into a large UBO or SSBO that hold all the data for multiple draw calls. There is no way to get per-draw-call data from a large array without either:
 
-sending the index into the array as a push constant
-knowing the index into the array as a constant
-uploading the index into an UBO (very slow and stalling)
-using 1 descriptor set per each draw with same UBO bound at slightly different offsets
-using 1 descriptor set with "dynamic UBO" but this set needs to be rebound with new dynamic offsets before every draw-call
-The last two options are impossible when "UBO binding offset alignment requirement" doesn't hold, for example you have an array of tighly packed 196 byte structs of per-mesh-buffer data, but the Graphics API only wants the UBO buffers to be bound with offsets aligned to 256.
-So as you can see push constant is the only robust way to do this.
+* sending the index into the array as a push constant
+* knowing the index into the array as a constant
+* uploading the index into an UBO (very slow and stalling)
+* using 1 descriptor set per each draw with same UBO bound at slightly different offsets
+* using 1 descriptor set with "dynamic UBO" but this set needs to be rebound with new dynamic offsets before every draw-call
+
+The last two options are impossible when "UBO binding offset alignment requirement" doesn't hold, for example you have an array of tighly packed 196 byte structs of per-mesh-buffer data, but the Graphics API only wants the UBO buffers to be bound with offsets aligned to 256. So as you can see push constant is the only robust way to do this.
