@@ -13,6 +13,12 @@ To make your textures (`ICPUImageView`) or descriptors available for a shader, y
 Having done it we have to create GPU version of those to finally gain at least `gpu meshbuffer`, `gpu pipeline` and `gpu descritpor sets` if we wanted to do something curious in your shaders and use some calls for updating, binding and drawing processes.
 
 Actually all you need to perform to render your first image with camera usage is covered in another tutorial. See this for more details: https://github.com/buildaworldnet/IrrlichtBAW/wiki/IrrlichtBaW-API-displaying-an-image-with-texture-in-a-pill
+
+## Graphs
+
+### GPU Pipeline creation
+
+![](https://app.genmymodel.com/api/projects/_-T2AIHy6EeqXrfTaScKTQA/diagrams/_-T2AI3y6EeqXrfTaScKTQA/svg)
  
 # Precise terminology description 
 
