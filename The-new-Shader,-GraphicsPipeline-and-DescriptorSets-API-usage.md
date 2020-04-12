@@ -22,7 +22,7 @@ Actually all you need to perform to render your first image with camera usage is
 
 ### Notes
 
-Actually the gpu creation isn't only limited to creating those GPU ones by using their CPU version, because you can create a GPU object by driver independently. You should imagine 2 tress/DAGs. One filled completely with CPU objects and one filled with GPU - they creates perfect mirrow. On each stage you can exchange a certain branch of GPU objects in the tree from _A_ to _Z_ with CPU object branch using _cpu2gpu_ conventer. So basically you are able to create and fill entire tree with GPU objects without touching `asset` namespace - CPU.
+Actually the gpu creation isn't only limited to creating those GPU ones by using their CPU version, because you can create a GPU object by driver independently. You should imagine 2 tress/DAGs. One filled completely with CPU objects and one filled with GPU - they create perfect mirrow. On each stage you can exchange a certain branch of GPU objects in the tree from _A_ to _Z_ with CPU object branch using _cpu2gpu_ conventer. So basically you are able to create and fill entire tree with GPU objects without touching `asset` namespace - CPU.
 
 # Precise terminology description 
 
