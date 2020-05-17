@@ -8,7 +8,7 @@ Well, before we start make sure you have knowledge what an _Asset_ is. Get invol
 
 There are two ways of creating and preparing an Asset. You can create it _by your own_ or use one of predefined _loaders_ for that purpose. In case of using loaders, a few things have to be performed to get the Asset.
 
-A user can programmatically/procedurally (without loading any assets) create all of these, like in the example _03.GPUMesh_, but loaders are provided for flexibility. Let's take a look for loaders that creates and returns `ICPUMesh`, `ICPUMeshBuffer` or `ICPURenderpassIndependentPipeline` - they must construct (or return cached) pipeline objects with reasonable default shaders attached. But it is all about ICPU objects with mutable state - the reason is following. The user will have their own rendering technique in mind (such as deferred rendering for instance) and will "more often than not" replace the pipeline entirely (maybe while keeping some of the initial state in the one that will replace the original) and when all is done and prepared, such an _ICPU_ Asset will be converted to inmutable _IGPU_ object. 
+**A user can programmatically/procedurally (without loading any assets) create all of these**, like in the example _03.GPUMesh_, but loaders are provided for flexibility. Let's take a look for loaders that creates and returns `ICPUMesh`, `ICPUMeshBuffer` or `ICPURenderpassIndependentPipeline` - **they must construct** (or return cached) _pipeline objects_ with reasonable default shaders attached. But it is all about _ICPU_ objects with mutable state - the reason is following. The user will have their own rendering technique in mind (such as deferred rendering for instance) and will "more often than not" replace the pipeline entirely (maybe while keeping some of the initial state in the one that will replace the original) and when all is done and prepared, such an _ICPU_ Asset will be converted to inmutable _IGPU_ object. 
 
 ## Loaders usage
 
@@ -38,7 +38,7 @@ It may occur the loaded _Asset bundle_ is empty, so you should provide a functio
 assert(!meshes_bundle.isEmpty());
 ```
 
-Now we shoud pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. 
+Now we should pull our _Asset_ knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. 
  
 ```C++
 auto mesh = meshes_bundle.getContents().first[0];
@@ -73,7 +73,7 @@ If you ever had to use member variables while loading - store them in a predefin
 
 ## Use `IAssetLoaderOverride` as much as possible
 
-It is a class for user to override functions to facilitate changing the way assets are loaded. You can use it to get a file name though, but important is that many behaviours may be overridden.
+It is a class for user to override functions **to facilitate changing the way assets are loaded**. You can use it to get a file name though, but important is that many behaviours may be overridden.
 
 ## Load dependent Assets via `IAssetLoader::interm_getAssetInHierarchy`
 
@@ -91,7 +91,7 @@ Look at `COBJMeshFileLoader` that loads textures from materials specified in an 
 
 `COBJMeshFileLoader` mentioned earlier will probably want to know the material parameters that go with an _MTL_ pipeline, but a pipeline does not include the actual parameters used such as **push constants** or **descriptor sets** only the _layouts_ (generic material definition, not specific). 
 
-So the specific material definitions should come in the _MTL-specific-metadata-derived-class_ that `COBJMeshFileLoader` could use and can be fetched from it for instance in hot-loop to fill your _Uniform Buffer Object_ though which you will update and send the data to the GPU with.
+**So the specific material definitions should come in the _MTL-specific-metadata-derived-class_** that `COBJMeshFileLoader` could use and can be fetched from it for instance in hot-loop to fill your _Uniform Buffer Object_ though which you will update and send the data to the GPU with.
 
 ## Share `ICPUDescriptorSetLayout` as much as possible
 
@@ -126,7 +126,7 @@ Normally you can declare all the bindings you'll need for all descriptors, then 
 
 When you can pass the argument to an `if` or `switch` as a single push_constant or UBO (bit extraction allowed).
 
-Note that switching between materials implemented via uber-shader does not cause unused descriptors to not be statically-used unlike implementing it via separate shader specializations. **So the descriptor in the layout will have to be populated if only a flow-control-statement dependent on a push constant or UBO guards its usage.** This might be undesireable especially for large buffers or textures as they might waste GPU cache, so sometimes specializing via separate specializations or even `ICPUShader`s is acceptable.
+Note that switching between materials implemented via _uber-shader_ does not cause unused descriptors to not be statically-used unlike implementing it via separate shader specializations. **So the descriptor in the layout will have to be populated if only a flow-control-statement dependent on a push constant or UBO guards its usage.** This might be undesireable especially for large buffers or textures as they might waste GPU cache, so sometimes specializing via separate specializations or even `ICPUShader`s is acceptable.
 
 ## Examples
 
