@@ -8,6 +8,8 @@ Well, before we start make sure you have knowledge what an _Asset_ is. Get invol
 
 There are two ways of creating and preparing an Asset. You can create it _by your own_ or use one of predefined _loaders_ for that purpose. In case of using loaders, a few things have to be performed to get the Asset.
 
+A user can programmatically/procedurally (without loading any assets) create all of these, like in the example _03.GPUMesh_, but loaders are provided for flexibility. Let's take a look for loaders that creates and returns `ICPUMesh`, `ICPUMeshBuffer` or `ICPURenderpassIndependentPipeline` - they must construct (or return cached) pipeline objects with reasonable default shaders attached. But it is all about ICPU objects with mutable state - the reason is following. The user will have their own rendering technique in mind (such as deferred rendering for instance) and will "more often than not" replace the pipeline entirely (maybe while keeping some of the initial state in the one that will replace the original) and when all is done and prepared, such an _ICPU_ Asset will be converted to inmutable _IGPU_ object. 
+
 ## Loaders usage
 
 To get started you have to consider there is a _device_ you can use to get a video driver, scene manager and Asset manager. A device is a properly created `irr::core::smart_refctd_ptr<irr::IrrlichtDevice>`
