@@ -4,7 +4,7 @@
 
 ## Prologue
 
-Well, before we start make sure you have knowladge what an _Asset_ is. Get involved if you don't know anything about it: https://github.com/buildaworldnet/IrrlichtBAW/wiki/Asset-Pipeline-Philosophy.
+Well, before we start make sure you have knowledge what an _Asset_ is. Get involved if you don't know anything about it: https://github.com/buildaworldnet/IrrlichtBAW/wiki/Asset-Pipeline-Philosophy.
 
 There are two ways of creating and preparing an Asset. You can create it _by your own_ or use one of predefined _loaders_ for that purpose. In case of using loaders, a few things have to be performed to get the Asset.
 
@@ -12,7 +12,7 @@ There are two ways of creating and preparing an Asset. You can create it _by you
 
 To get started you have to consider there is a _device_ you can use to get a video driver, scene manager and Asset manager. A device is a properly created `irr::core::smart_refctd_ptr<irr::IrrlichtDevice>`
 
-```
+```C++
 auto* driver = device->getVideoDriver();
 auto* smgr = device->getSceneManager();
 auto* am = device->getAssetManager();
@@ -20,26 +20,36 @@ auto* am = device->getAssetManager();
 
 Next step is to provided parameters that will be used for loading purpose to specify and force some options used for loading process.
 
-`asset::IAssetLoader::SAssetLoadParams loadingParams;`
-
-Having done it, you can execute a functions returning Assets. Note we didn't specified any options in loading parameters, so default options will be in use. Remember that Assets are always loaded as a _bundle_ (set of same type Assets), not as a single Asset!
-
-`auto meshes_bundle = am->getAsset("../../media/sponza/sponza.obj", loadingParams);`
-
-It may occour the loaded Asset bundle is empty, so you should provide a function checking whether there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty, but it isn't necessary though.
-
-`assert(!meshes_bundle.isEmpty());`
-
-Now we shound pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. 
- 
+```C++
+asset::IAssetLoader::SAssetLoadParams loadingParams;
 ```
+
+Having done it, you can execute a functions returning _Assets_. Note we didn't specified any options in loading parameters, so default options will be in use. Remember that Assets are always loaded as a _bundle_ (set of same type Assets), not as a single Asset!
+
+```C++
+auto meshes_bundle = am->getAsset("../../media/sponza/sponza.obj", loadingParams);
+```
+
+It may occur the loaded _Asset bundle_ is empty, so you should provide a function checking whether there are actually Assets in bundle. For tutorial purpose, I will assert if it's empty, but it isn't necessary though.
+
+```C++
+assert(!meshes_bundle.isEmpty());
+```
+
+Now we shoud pull our Asset knowing where it is placed in bundle. For loaders forced to load always a single Asset you can get it from beginning of bundle. Pay attention we know from loaded content it's a mesh Asset - `ICPUMesh`. It's important to know the type of the Asset, because you will have to _cast_ your Asset to use it properly. If you cast it wrong, your program will fall apart. 
+ 
+```C++
 auto mesh = meshes_bundle.getContents().first[0];
 auto mesh_raw = static_cast<asset::ICPUMesh*>(mesh.get());
 ```
 
-Instead of casting it explicitly, you can use `IAsset::castDown<asset::ICPUMesh>(mesh);` and we are done.
+Instead of casting it explicitly, you should use 
 
+```C++
+IAsset::castDown<asset::ICPUMesh>(mesh);
+``` 
 
+and we are done.
 
 # Writing a loader
 
@@ -53,15 +63,11 @@ So you need to check signature of file in `isALoadableFileFormat`, because the m
 
 Open an any loader to see how those functions may look like in it's implementation.
 
-
-
 # Best practicies
-
-/// TODO - correct all bellow
 
 ## Use `SContext` struct!
 
-If you evere had to use member variables while loading - store them in a predefined struct called `SContext`. It's due to multithreading purposes.
+If you ever had to use member variables while loading - store them in a predefined struct called `SContext`. It's due to multithreading purposes.
 
 ## Use `IAssetLoaderOverride` as much as possible
 
@@ -73,27 +79,27 @@ You can use it for pulling _dependent_ Assets like textures for a model by speci
 
 ## Split your Loaders
 
-Look at `COBJMeshFileLoader` that loads textures from materials specified in an _.mtl_ file. You should have 3+ loaders for it:
+Look at `COBJMeshFileLoader` that loads textures from materials specified in an _.mtl_ file. You should have _3+ loaders_ for it:
 
-- OBJ loader that only reads _.obj_ produces an asset::ICPUMesh necessarily invokes an MTL loader
-- MTL loader that only reads _.mtl_ files and produces (or returns) a half-filled `asset::ICPURenderpassIndependentPipeline` (that OBJ can modify slightly for raster and vertex input parameters), naturally it invokes image loaders for needed textures.
-- Texture loaders for _PNG_, _JPEG_, etc.
+- **OBJ loader** that only reads _.obj_ produces an asset::ICPUMesh necessarily invokes an MTL loader
+- **MTL loader** that only reads _.mtl_ files and produces (or returns) a half-filled `asset::ICPURenderpassIndependentPipeline` (that OBJ can modify slightly for raster and vertex input parameters), naturally it invokes image loaders for needed textures.
+- **Texture loaders** for _PNG_, _JPEG_, etc.
 
 ## If something cannot be passed within the returned asset bundle, use metadata to communicate between loaders
 
-`COBJMeshFileLoader` mentioned earlier will probably want to know the material parameters that go with an _MTL_ pipeline, but a pipeline does not include the actual parameters used such as **push constants** or **descriptor sets** only the _layouts_ (generic material definition, not specific).
+`COBJMeshFileLoader` mentioned earlier will probably want to know the material parameters that go with an _MTL_ pipeline, but a pipeline does not include the actual parameters used such as **push constants** or **descriptor sets** only the _layouts_ (generic material definition, not specific). 
 
-So the specific material definitions should come in the MTL-specific-metadata-derived-class that `COBJMeshFileLoader` could use.
+So the specific material definitions should come in the _MTL-specific-metadata-derived-class_ that `COBJMeshFileLoader` could use and can be fetched from it for instance in hot-loop to fill your _Uniform Buffer Object_ though which you will update and send the data to the GPU with.
 
 ## Share `ICPUDescriptorSetLayout` as much as possible
 
-You can over-declare descriptor set layouts, i.e. a set that has every single resource and more that a shader could use (all the textures, all the buffers for all shader types).
+You can _over-declare_ **descriptor set layouts**, i.e. a set that has every single resource and more that a shader could use (all the textures, all the buffers for all shader types).
 
 It's completely okay to have a descriptor in a set that is not used by the shader (not the other way round), and it's okay not to populate a descriptor set binding that was specified in the layout as long as it's not statically used by the shader (dead code).
 
 This helps the engine do less strenous resource rebinds (see Vulkan pipeline compatibility rules).
 
-## Don't create copious amount of shaders, use Ubershader whenever possible
+## Don't create copious amount of shaders, use _Ubershader_ whenever possible
 
 Most formats such as _STL_, _PLY_, _OBJ_ and even _glTF_ declare a very limited set of materials.
 
@@ -101,9 +107,9 @@ You **will** find that instead of creating a new `ICPUSpecializedShader` for eve
 
 You should be aiming to use as few `ICPUShader` as possible, and have them compile to SPIR-V, there isn't really a reason to not generate all the `ICPUShaders` you are going to use in the constructor of the pipeline loader.
 
-## Only time when you can use/generate distinct ICPUShader objects (and DescriptorSetLayouts)
+## Only time when you can use/generate distinct `ICPUShader` objects (and DescriptorSetLayouts)
 
-Only when specialization constants cannot achieve the material, examples:
+is only when specialization constants cannot achieve the material, examples:
 
 - different shader in-out blocks (vertex inputs, shader in-out blocks, fragment color outputs)
 - types of variables/descriptors or declarations (especially structs) need to change
@@ -122,21 +128,60 @@ Note that switching between materials implemented via uber-shader does not cause
 
 ## Examples
 
-- STL normal attribute plus optional color attribute so it would be logical to only create two vertex + fragment shader pair + descriptor layout and pipeline layout (one with per-vertex color, one without), even the pipeline you'd be returning could only come in two variants (not many parameters could change).
+1) **STL** _normal_ attribute plus optional _color_ attribute so it would be logical to only create 
 
-- OBJ only defines 10 illumination models, some of which we can't support out of the box (raytracing and similar) so there will probably only be a few permutations. You could collapse some of the permutations through the use of an uber-shader, the rest could be dealt with specialization constants. However OBJ vertex attributes may change (mostly presence, format irrelevant) so a few separate shaders may be needed. All in all, all the shaders and possibly even specializations + layouts can be precomputed for MTL/OBJ.
+- two vertex 
+- fragment shader pair 
+- descriptor layout 
+- pipeline layout (one with per-vertex color, one without)
 
-- BAW format allows to serialize everything without limits, so nothing can be precomputed.
+Even the pipeline you'd be returning could only come in two variants (not many parameters could change).
+
+2) **OBJ** only defines _10 illumination models_, some of which we can't support out of the box (raytracing and similar) so there will probably only be a few permutations. You could collapse some of the permutations through the use of an uber-shader, the rest could be dealt with specialization constants. However OBJ vertex attributes may change (mostly presence, format irrelevant) so a few separate shaders may be needed. All in all, all the shaders and possibly even specializations + layouts can be precomputed for MTL/OBJ.
+
+3) BAW format allows to serialize everything without limits, so nothing can be precomputed.
 
 ## Use the Engines Built-in GLSL Headers
 
-We want to avoid redefinitions of Frensel, GGX, Smith, etc. functions that we've already developed (for the BRDF explorer and others). Use the _built-in_ headers!
+We want to avoid redefinitions of _Frensel_, _GGX_, _Smith_, etc. functions that we've already developed (for the BRDF explorer and others). Use the _built-in_ headers!
 
 If you need some functions or formulae, then **make a built-in GLSL header with them and check with @devshgraphicsprogramming if it can be added to the engine core (outside and before the loader, GLSL code shared with all)**, we want as **many GLSL headers in the engine core as possible**.
 
-Even if it can't go into engine core, split out the common parts of your shaders into built-in includes, and register the built-in includes with the engine in the AssetLoader's constructor!
+Even if it can't go into engine core, **split out the common parts of your shaders into built-in includes, and register the built-in includes with the engine in the AssetLoader's constructor**!
 
+### Examples
 
+You could do
+
+```GLSL
+#include "whatever/path/we/have/for/builtins/DefaultCameraData.glsl"
+```
+
+to include some predefined structures, for instance
+
+```GLSL
+struct DefaultCameraData
+{
+    mat4x3 view;
+    mat4x3 viewInverse;
+    mat4 proj;
+    mat4 projInverse;
+    mat4 projView;
+    mat4 projViewInverse;
+};
+```
+
+The system provides also various scenarios, for example when a specific location is needed in layout qualifier
+
+```GLSL
+#include "whatever/path/we/have/for/builtins/defaultCameraUBO/location/${loc}.glsl"
+#include "whatever/path/we/have/for/builtins/DefaultCameraData.glsl"
+
+layout(set=1, location=${loc}, row_major) DefaultPerViewUBO
+{
+    DefaultCameraData data;
+} defaultPerViewUBO;
+```
 
 ## Follow a standardized GLSL program structure
 
@@ -144,7 +189,7 @@ Even if it can't go into engine core, split out the common parts of your shaders
 
 You want to guard every single function definition and descriptor set declaration with something akin to a header guard.
 
-```
+```GLSL
 #ifndef _FRAG_OUTPUT_DEFINED_
 #define _FRAG_OUTPUT_DEFINED_
 layout(location=0) out vec4 color;
@@ -166,7 +211,7 @@ Then by prepending the appropriate forward declaration with the same guard, and 
 
 Append:
 
-```
+```GLSL
 #define _FRAG_OUTPUT_DEFINED_
 layout(location=0) out uint color;
 #define _FRAG_MAIN_DEFINED_
@@ -184,7 +229,7 @@ void main()
 
 ### Every shader needs 3 BSDF functions
 
-```
+```GLSL
 #ifndef _BSDF_DEFINED_
 #define _BSDF_DEFINED_
 
@@ -223,7 +268,7 @@ See #384 (comment) for what that common.glsl could look like.
 
 ### Do not try to implement lighting in your asset's shaders!
 
-Lighting (deferred, GI, forward, direct, shadowing, etc.) is the job of the renderer/programmer who knows what they are doing.
+Lighting (_deferred,_ _GI_, _forward_, _direct_, _shadowing_, etc.) is the job of the **renderer/programmer** who knows what they are doing.
 
 The material shaders shall provide **BSDF and Importance Sampling Functions Only**.
 
@@ -237,7 +282,7 @@ For the benefit of mirror/conductor materials, environment map lighting / IBL is
 
 So your shader for all loaders will most probably be:
 
-```
+```GLSL
 #ifndef _FRAG_MAIN_DEFINED_
 #define _FRAG_MAIN_DEFINED_
 void main()
@@ -262,3 +307,14 @@ void main()
 }
 #endif
 ```
+
+## Left vs. Right handed model loading flag
+
+Engine supports both models. For instance _OBJ loader_ may flip from right hand to left hand, which means sponza looks right only with a left-hand camera attached. Depending on loader flags a flip may be performed - so the positions and normals around X axie while loading.
+
+The example of following is
+
+```C++
+if(_params.loaderFlags & E_LOADER_PARAMETER_FLAGS::ELPF_RIGHT_HANDED_MESHES)
+   // perform flip on normal or position vertex
+```  
