@@ -264,7 +264,187 @@ Spectrum bsdf_cos_sample_eval(out vec3 L, in ViewSurfaceInteraction interaction,
 #endif
 ```
 
-See #384 (comment) for what that common.glsl could look like.
+### How should such common.glsl look like?
+
+It should have **BRDF Params** as following for instance
+
+```GLSL
+// do not use this struct in SSBO or UBO, its wasteful on memory
+struct DirAndDifferential
+{
+   vec3 dir;
+   // differentials at origin, I'd much prefer them to be differentials of barycentrics instead of position in the future
+   mat3x2 dPosdScreen;
+};
+
+// do not use this struct in SSBO or UBO, its wasteful on memory
+struct ViewSurfaceInteraction
+{
+   DirAndDifferential V; // outgoing direction, NOT NORMALIZED; V.dir can have undef value for lambertian BSDF
+   vec3 N; // surface normal, NOT NORMALIZED
+};
+
+// do not use this struct in SSBO or UBO, its wasteful on memory
+struct BSDFSample
+{
+   vec3 L;  // incoming direction, normalized
+   float probability; // for a single sample (don't care about number drawn)
+};
+
+// do not use this struct in SSBO or UBO, its wasteful on memory
+struct BSDFIsotropicParams
+{
+   float NdotL;
+   float NdotL_squared;
+   float NdotV;
+   float NdotV_squared;
+   float VdotL; // same as LdotV
+   float NdotH;
+   float VdotH; // same as LdotH
+   // left over for anisotropic calc and BSDF that want to implement fast bump mapping
+   float LplusV_rcpLen;
+   // basically metadata
+   vec3 L;
+   ViewSurfaceInteraction interaction;
+};
+
+// do not use this struct in SSBO or UBO, its wasteful on memory
+struct BSDFAnisotropicParams
+{
+   BSDFIsotropicParams isotropic;
+   float TdotL;
+   float TdotV;
+   float TdotH;
+   float BdotL;
+   float BdotV;
+   float BdotH;
+   // useless metadata
+   vec3 T;
+   vec3 B;
+};
+```
+
+and **Parameter Getters**. Note that only most performant getter functions (with identities) are provided (in a core API engine built-in).
+
+```GLSL
+// chain rule on various functions (usually vertex attributes and barycentrics)
+vec2 applyScreenSpaceChainRule1D3(in vec3 dFdG, in mat3x2 dGdScreen)
+{
+   return dFdG*dGdScreen;
+}
+mat2 applyScreenSpaceChainRule2D3(in mat2x3 dFdG, in mat2 dGdScreen)
+{
+   return dFdG*dGdScreen;
+}
+mat3x2 applyScreenSpaceChainRule3D3(in mat3x3 dFdG, in mat3x2 dGdScreen)
+{
+   return dFdG*dGdScreen;
+}
+mat4x2 applyScreenSpaceChainRule4D3(in mat4x3 dFdG, in mat3x2 dGdScreen)
+{
+   return dFdG*dGdScreen;
+}
+
+// only in the fragment shader we have access to implicit derivatives
+ViewSurfaceInteraction calcFragmentShaderSurfaceInteraction(in vec3 CamPos, in vec3 SurfacePos, in vec3 Normal)
+{
+   ViewSurfaceInteraction interaction;
+   interaction.V.dir = CamPos-SurfacePos;
+   interaction.V.dPosdScreen[0] = dFdx(SurfacePos);
+   interaction.V.dPosdScreen[1] = dFdy(SurfacePos);
+   interaction.N = Normal;
+   return interaction;
+}
+// when you know the projected positions of your triangles (TODO: should probably make a function like this that also computes barycentrics)
+ViewSurfaceInteraction calcBarycentricSurfaceInteraction(in vec3 CamPos, in vec3 SurfacePos[3], in vec3 Normal[3], in float Barycentrics[2], in vec2 ProjectedPos[3])
+{
+   ViewSurfaceInteraction interaction;
+
+   // Barycentric interpolation = b0*attr0+b1*attr1+attr2*(1-b0-b1)
+   vec3 b = vec3(Barycentrics[0],Barycentrics[1],1.0-Barycentrics[0]-Barycentrics[1]);
+   mat3 vertexAttrMatrix = mat3(SurfacePos[0],SurfacePos[1],SurfacePos[2]);
+   interaction.V.dir = CamPos-vertexAttrMatrix*b;
+   // Schied's derivation - modified
+   vec2 to2 = ProjectedPos[2]-ProjectedPos[1];
+   vec2 to0 = ProjectedPos[0]-ProjectedPos[1];
+   float d = 1.0/determinant(mat2(to2,to1)); // TODO double check all this
+   mat3x2 dBaryd = mat3x2(vec3(v[1].y-v[2].y,to2.y,to0.y)*d,-vec3(v[1].x-v[2].x,to2.x,t0.x)*d);
+   //
+   interaction.dPosdScreen = applyScreenSpaceChainRule3D3(vertexAttrMatrix,dBaryd);
+
+   vertexAttrMatrix = mat3(Normal[0],Normal[1],Normal[2]);
+   interaction.N = vertexAttrMatrix*b;
+
+   return interaction;
+}
+// when you know the ray and triangle it hits
+ViewSurfaceInteraction  calcRaySurfaceInteraction(in DirAndDifferential rayTowardsSurface, in vec3 SurfacePos[3], in vec3 Normal[3], in float Barycentrics[2])
+{
+   ViewSurfaceInteraction interaction;
+   // flip ray
+   interaction.V.dir = -rayTowardsSurface.dir;
+   // do some hardcore shizz to transform a differential at origin into a differential at surface
+   // also in barycentrics preferably (turn world pos diff into bary diff with applyScreenSpaceChainRule3D3)
+   interaction.V.dPosdx = TODO;
+   interaction.V.dPosdy = TODO;
+
+   vertexAttrMatrix = mat3(Normal[0],Normal[1],Normal[2]);
+   interaction.N = vertexAttrMatrix*b;
+
+   return interaction;
+}
+
+// will normalize all the vectors
+BSDFIsotropicParams calcBSDFIsotropicParams(in ViewSurfaceInteraction interaction, in vec3 L)
+{
+   float invlenV2 = inversesqrt(dot(V,V));
+   float invlenN2 = inversesqrt(dot(N,N));
+   float invlenL2 = inversesqrt(dot(L,L));
+
+   BSDFIsotropicParams  params;
+
+   // totally useless vectors, will probably get optimized away by compiler if they don't get used
+   // but useful as temporaries
+   params.interaction.V.dir = interaction.dir.v*invlenV2;
+   params.interaction.N = interaction.N*invlenN2;
+   params.L = L*invlenL2;
+
+   // this stuff only works with normalized L,N,V
+   params.NdotL = dot(params.interaction.N,params.L);
+   params.NdotL_squared = params.NdotL*params.NdotL;
+   params.NdotV = dot(params.interaction.N,params.interaction.V.dir);
+   params.NdotV_squared = params.NdotV*params.NdotV;
+
+   params.VdotL = dot(params.interaction.V.dir,params.L);
+   params.LplusV_rcpLen =inversesqrt(2.0 + 2.0*params.VdotL) ;
+
+   // this stuff works unnormalized L,N,V
+   params.NdotH = (params.NdotL+params.NdotV)*LplusV_rcpLen;
+   params.VdotH = LplusV_rcpLen + LplusV_rcpLen*LdotV;
+
+   return params;
+}
+// get extra stuff for anisotropy, here we actually require T and B to be normalized
+BSDFAnisotropicParams calcBSDFAnisotropicParams(in BSDFIsotropicParams isotropic, in vec3 T, in vec3 B)
+{
+   BSDFAnisotropicParams params;
+   params.isotropic = isotropic;
+
+   // meat
+   params.TdotL = dot(T,isotropic.L);
+   params.TdotV = dot(T,isotropic.interaction.V.dir);
+   params.TdotH = (params.TdotV+params.TdotL)*isotropic.LplusV_rcpLen;
+   params.BdotL = dot(B,isotropic.L);
+   params.BdotV = dot(B,isotropic.interaction.V.dir);
+   params.BdotH = (params.BdotV+params.BdotL)*isotropic.LplusV_rcpLen;
+
+   // useless stuff we keep just to be complete
+   params.T = T;
+   params.B = B;
+
+   return params;
+}
+```
 
 ### Do not try to implement lighting in your asset's shaders!
 
