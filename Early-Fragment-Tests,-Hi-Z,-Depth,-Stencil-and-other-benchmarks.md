@@ -30,9 +30,7 @@ Later tests (masking depth vs. stencil) revealed that sometimes NVidia violates 
         any modification to gl_FragDepth, but the rest of the GL assume that
         gl_FragDepth is not assigned a new value.
 
-**NVIDIA, I expected better of you...**
-
-**But Nvidia fucked up implementing ARB_conservative_depth fully in both OpenGL and DirectX!**
+**Nvidia messed up implementing ARB_conservative_depth fully in both OpenGL and DirectX!**
 [Here's a guy that had the same issue with reverse depth buffer under DX](https://www.gamedev.net/forums/topic/630218-conservative-depth-output-1-zw-depth-earlydepthstencil-and-early-z/)
 Which is really funny because its basically a static shader analysis CPU-side check, which way does the shader modify the depth and what depth func has been set.
 I guess NVidia optimizes when depth func is GL_LEQUAL or GL_LESS and layout is depth_greater, if at all.
